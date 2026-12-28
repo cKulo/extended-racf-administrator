@@ -1,0 +1,94 @@
+/* REXX */                                                              00010000
+arg parm                                                                00020003
+parm = ' 'parm' '                                                       00030000
+clist   = "'XRA.LIB.CLIST'"                                             00040002
+/*                                                                      00040106
+If substr(SYSVAR('SYSUID'),1,5) = "B4883" Then Do                       00041005
+   clist   = "'XRA.LIB.EXEC'" clist                                     00041105
+   End*/                                                                00042006
+ispllib = "'DSNA.SDSNEXIT'",                                            00043007
+          "'DSNA.SDSNLOAD'"                                             00044007
+ispplib = "'XRA.LIB.PLIB'"                                              00050002
+ispmlib = "'XRA.LIB.MLIB'"                                              00060000
+ispslib = "'XRA.LIB.SLIB'"                                              00070000
+if sysvar(sysispf) ^= 'ACTIVE' then do                                  00080003
+  SAY '*** EXEC cannot run outside an ISPF environment'                 00090000
+  exit 12                                                               00100003
+  end                                                                   00110003
+address ISPEXEC "VGET zapplid"                                          00120004
+if zapplid ^= 'ISP' then do                                             00130003
+  rapplid = 'ISP'                                                       00140000
+  address ISPEXEC "SETMSG MSG(MISC004)"                                 00150004
+  exit 12                                                               00160003
+  end                                                                   00170003
+cmd = 'XRA'                                                             00180000
+address ISPEXEC "CONTROL ERRORS RETURN"                                 00190004
+if pos(' TU ',parm) ^= 0 then do                                        00200003
+  src = 0                                                               00210000
+  call libdef 'ISPPLIB' ispplib                                         00220003
+  if src = 0 then address ISPEXEC "SELECT PGM(ISPTUTOR) PARM(XRAH)"     00230004
+  address ISPEXEC "LIBDEF ISPPLIB"                                      00240004
+  exit                                                                  00250003
+  end                                                                   00260003
+if pos(' NCK ',parm) = 0 then do                                        00270003
+  address TSO "RACHECK NOMSG CLASS(FACILITY) ENTITY($APPL.XRA)"         00280004
+  src = rc                                                              00290000
+  if src ^= 0 then do                                                   00300003
+    address ISPEXEC "SETMSG MSG(AUTH000)"                               00310004
+    exit src                                                            00320003
+    end                                                                 00330003
+  end                                                                   00340003
+src = 0                                                                 00350000
+call altlib clist                                                       00360003
+call libdef 'ISPLLIB' ispllib                                           00370008
+call libdef 'ISPPLIB' ispplib                                           00371008
+call libdef 'ISPMLIB' ispmlib                                           00380003
+call libdef 'ISPSLIB' ispslib                                           00390003
+if src = 0 then do                                                      00400003
+  parse upper var parm ' P('opt') '                                     00410003
+  opt = strip(opt,,"'")                                                 00420003
+  if opt ^= '' then opt = ' OPT('opt')'                                 00430003
+  address ISPEXEC "SELECT CMD(%XRA) NEWAPPL(XRA) PASSLIB"               00440004
+  src = rc                                                              00450000
+  if src >= 12 then do                                                  00460003
+    service = 'SELECT'                                                  00470000
+    function = 'CMD(XRA)'                                               00480000
+    address ISPEXEC "DISPLAY PANEL(ERRPNL)"                             00490004
+    end                                                                 00500003
+  address ISPEXEC "SETMSG MSG(AUTH004) COND"                            00510004
+  end                                                                   00520003
+address TSO "ALTLIB DEACT APPL(CLIST)"                                  00530004
+address ISPEXEC "LIBDEF ISPLLIB"                                        00540008
+address ISPEXEC "LIBDEF ISPPLIB"                                        00541008
+address ISPEXEC "LIBDEF ISPMLIB"                                        00550004
+address ISPEXEC "LIBDEF ISPSLIB"                                        00560004
+exit                                                                    00570003
+                                                                        00580000
+libdef:                                                                 00590000
+  arg file dsn                                                          00600003
+  if src = 0 then do                                                    00610003
+    address ISPEXEC "LIBDEF" file "DATASET ID("dsn")"                   00620004
+    src = rc                                                            00630000
+    if src ^= 0 then do                                                 00640003
+      service = 'LIBDEF'                                                00650000
+      function = file                                                   00660000
+      address ISPEXEC "DISPLAY PANEL(ERRPNL)"                           00670004
+      end                                                               00680003
+    end                                                                 00690003
+  return                                                                00700003
+                                                                        00710000
+altlib:                                                                 00720000
+  arg dsn                                                               00730003
+  if src = 0 then do                                                    00740003
+    address TSO "ALTLIB ACT APPL(CLIST) DA("dsn") QU"                   00750004
+    src = rc                                                            00760000
+    if src ^= 0 then do                                                 00770003
+      address ISPEXEC "VGET ikjadm"                                     00780004
+      do i = 2 to ikjadm                                                00790003
+        address ISPEXEC "vget ikjadm"i                                  00800004
+        interpret 'msg'i-1' = ikjadm'i                                  00810003
+        end                                                             00820003
+      address ISPEXEC "DISPLAY PANEL(TSOERR)"                           00830004
+      end                                                               00840003
+    end                                                                 00850003
+  return                                                                00860003
