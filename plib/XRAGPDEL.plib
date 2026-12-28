@@ -1,0 +1,42 @@
+)ATTR DEFAULT(%+_)
+  ^ AREA(dynamic) EXTEND(off) SCROLL(off)
+  * TYPE (text) INTENS(high) COLOR(turq) HILITE(uscore) SKIP(on)
+  ' TYPE (text) INTENS(low) COLOR(green) SKIP(on)
+  " TYPE (output) COLOR(green)
+  ! TYPE (input) INTENS(high) CAPS(on) HILITE(uscore)
+  _ TYPE (input) INTENS(high) CAPS(on)
+)BODY width(&ZSCREENW) expand(//)
+%/-/ XRA   Delete Group /-/
+%COMMAND ===>_ZCMD
+'
+' Group to                                                      Superior
+'  Delete             Default       Owner         Notify         Group
+' "GROUP   +         !DFLTGRP +    !OWNER   +    !NOTIFY  +    !SUPGROUP+
+'
+'Superior Group:+&SUPGROUP
+' Creation Date:+&CREDAT
+'Model Data set:"MODEL                                       +
+' Default universal access:+&UACC
+'Terminal universal access:+&NOTERM
+'
+*Installation Data
+'^INSTDATA                                                                 / /^
+ ^                                                                         / /^
+ ^                                                                         / /^
+*
+)INIT
+  .CURSOR = DFLTGRP
+  &SUPGRP = &SUPGROUP
+  &DFLTGRP = &Z
+  &OWNER = &Z
+  &NOTIFY = &Z
+)REINIT
+  .CURSOR = &ZCURSOR
+  REFRESH(*)
+
+)PROC
+  VER (&DFLTGRP, NB, NAME)
+  VER (&OWNER, NB, NAME)
+  VER (&NOTIFY, NAME)
+  VER (&SUPGROUP, NB, NAME)
+)END

@@ -1,0 +1,34 @@
+)ATTR DEFAULT(%+_)
+  * TYPE (text) INTENS(high) COLOR(turq) HILITE(uscore) SKIP(on)
+  ' TYPE (text) INTENS(high) COLOR(turq) SKIP(on)
+  " TYPE (output) COLOR(green)
+  ! TYPE (input) INTENS(low) CAPS(on)
+  _ TYPE (input) INTENS(high) CAPS(on)
+)BODY width(&ZSCREENW) expand(//)
+%/-/ XRA   User selection list /-/
+%COMMAND ===>_ZCMD                                         / /%SCROLL ===>_Z   +
++
+%User  ===>_XUS     +
+%Name  ===>_XUSN                +
+%Group ===>_XGP     +
+'Line commands:%CU,DA,DU,GP,IN,LR,LX,NO,RB,RP,RE,RM,OW,PW,TR,XG,XR
+
+'                                        Default                  Last
+*Command +*User Id *User Name           *Group   *Owner   *Status*Access     *&I
+)MODEL
+_Z        "Z       "Z                   "Z       "Z       "Z     "Z          "Z
+)INIT
+  .HELP = XRAHUS
+  .ZVARS = '(ZTDAMT, LCMD, USER, NAME, DFLTGRP, OWNER, STATUS, INITDATE, +
+             INSTDATA)'
+  IF (.CURSOR = '')
+     .CURSOR = XUS
+  &I = 'Installation Data'
+
+)REINIT
+  REFRESH(*)
+
+)PROC
+  VER (&LCMD,LIST CU,DA,DU,GP,IN,LR,LX,NO,RB,RP,RE,RM,OW,PW,TR,XG,XR,'=')
+
+)END

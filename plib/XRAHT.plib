@@ -1,0 +1,31 @@
+)ATTR
+  * TYPE(text) INTENS(high) HILITE(blink)
+  # TYPE(text) INTENS(low) HILITE(blink)
+)BODY EXPAND(сс)
+%Tutorial с-с  eXtended RACF Administrator  с-с Tutorial
+%OPTION  ===>_ZCMD                                                             +
+
+с с  Task oriented functions  с с
+
+
+
+
+
+
+ The following topics are presented in sequence, or may be selected:
+
+      %U+ User Administration
+      %G+ Group Administration
+      %D+ Dataset Administration
+      %R+ General Resource Administration
+
+ "eXtended RACF Administrator" by Christian Kulovits/PDCS, 1993
+
+)PROC
+   &ZSEL = TRANS(&ZCMD
+                U,XRAHUS
+                G,XRAHGP
+                D,XRAHDS
+                R,XRAHGR
+                )
+)END

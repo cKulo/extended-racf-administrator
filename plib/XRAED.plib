@@ -1,0 +1,40 @@
+)ATTR
+  _ TYPE(INPUT) CAPS(OFF) INTENS(HIGH) FORMAT(&MIXED)
+  ! AREA(DYNAMIC) EXTEND(ON) SCROLL(ON) USERMOD(20)
+  š TYPE(OUTPUT) INTENS(HIGH) PAD(-) CAPS(OFF)
+ 01 TYPE(DATAOUT) INTENS(LOW)
+ 02 TYPE(DATAOUT) INTENS(HIGH)
+ 03 TYPE(DATAOUT) SKIP(ON) /* FOR TEXT ENTER LINE CMD. FIELD */
+ 04 TYPE(DATAIN)  INTENS(LOW)  CAPS(OFF) FORMAT(&MIXED)     /*õOY34744*/
+ 05 TYPE(DATAIN)  INTENS(HIGH) CAPS(OFF) FORMAT(&MIXED)     /*õOY34744*/
+ 06 TYPE(DATAIN)  INTENS(LOW)  CAPS(IN)  FORMAT(&MIXED)     /*õOY34744*/
+ 07 TYPE(DATAIN)  INTENS(HIGH) CAPS(IN)  FORMAT(&MIXED)     /*õOY34744*/
+ 08 TYPE(DATAIN)  INTENS(LOW)  FORMAT(DBCS)
+ 09 TYPE(DATAIN)  INTENS(LOW)  FORMAT(EBCDIC)
+ 0A TYPE(DATAIN)  INTENS(LOW)  FORMAT(&MIXED)
+ 20 TYPE(DATAIN)  INTENS(LOW) CAPS(IN) FORMAT(&MIXED)
+)BODY WIDTH(&ZWIDTH) EXPAND(//)
+šTITLE -------------------------------/-/---------------------%COLUMNSšZCLšZCR%%
+%COMMAND ===>_ZCMD                    / /                     %SCROLL ===>_Z   %
+!ZDATA -------------------------------/-/--------------------------------------!
+!                                     / /                                      !
+! ------------------------------------/-/--------------------------------------!
+)INIT
+  .HELP = &Z
+  .ZVARS = 'ZSCED'
+  IF (&TITLE = ' ')
+    IF (&ZMEMB ^= ' ')
+       &TITLE = 'XRA generated commands -- &ZDSN(&ZMEMB)&ZLEVEL '
+    IF (&ZMEMB = ' ')
+       &TITLE = 'XRA generated commands -- &ZDSN&ZLEVEL '
+
+)REINIT
+  REFRESH(ZCMD,ZSCED,ZDATA,ZCL,ZCR)
+  .HELP = &Z
+
+)PROC
+  &ZCURSOR = .CURSOR
+  &ZCSROFF = .CSRPOS
+  &ZLVLINE = LVLINE(ZDATA)
+
+)END

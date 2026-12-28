@@ -1,0 +1,43 @@
+)ATTR DEFAULT(%+_)
+  ^ AREA(dynamic) EXTEND(off) SCROLL(off)
+  * TYPE (text) INTENS(high) COLOR(turq) HILITE(uscore) SKIP(on)
+  ' TYPE (text) INTENS(low) COLOR(turq) SKIP(on)
+  " TYPE (output) COLOR(green)
+  ! TYPE (input) INTENS(high) CAPS(on) HILITE(uscore)
+  _ TYPE (input) INTENS(high) CAPS(on)
+)BODY width(&ZSCREENW) expand(//)
+%/-/ XRA   Clone General Resource /-/
+%COMMAND ===>_ZCMD
+'
+'
+'      Class    General Resource Profile
+'From "FCLASS  "FNAME
+
+
+                              +
+'New  !NCLASS  !NNAME
+
+
+                              +
+'
+'                Process Members !Z+
+'  Delete%From'Resource Profile  !Z+
+'
+)INIT
+  .CURSOR = NNAME
+  .ZVARS = '(ADDMEM, FROMDEL)'
+  &NCLASS = &FCLASS
+  &NNAME = &FNAME
+  &ADDMEM = Y
+  &FROMDEL = N
+)REINIT
+  .CURSOR = &ZCURSOR
+  REFRESH(*)
+
+)PROC
+  VER(&NCLASS,NONBLANK)
+  VER(&NNAME,NONBLANK)
+  VER(&ADDMEM,NONBLANK,LIST Y,N)
+  VER(&FROMDEL,NONBLANK,LIST Y,N)
+
+)END

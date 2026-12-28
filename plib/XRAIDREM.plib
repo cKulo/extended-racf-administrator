@@ -1,0 +1,67 @@
+)ATTR DEFAULT(%+_)
+  * TYPE (text) INTENS(high) COLOR(turq) HILITE(uscore) SKIP(on)
+  + TYPE (text) INTENS(low) COLOR(turq) SKIP(on)
+  ' TYPE (text) INTENS(low) COLOR(green) SKIP(on)
+  " TYPE (output) COLOR(green)
+  _ TYPE (input) INTENS(high) CAPS(on)
+  ! TYPE (input) INTENS(high) CAPS(on) HILITE(uscore)
+)BODY expand(сс)
+%с-с XRA   Remove Id from Access Lists с-с
+%COMMAND ===>_ZCMD
++
++
++      Remove from standard access list !Z+
++   Remove from conditional access list !Z+
++
++                   User/Group
++  User/Group 1     !OLDID1  +
++  User/Group 2     !OLDID2  +
++  User/Group 3     !OLDID3  +
++  User/Group 4     !OLDID4  +
++  User/Group 5     !OLDID5  +
++  User/Group 6     !OLDID6  +
++  User/Group 7     !OLDID7  +
++  User/Group 8     !OLDID8  +
++  User/Group 9     !OLDID9  +
++
+)INIT
+  .ZVARS = '(STDACC, CONDACC)'
+  .CURSOR = OLDID1
+  &STDACC = Y
+  &CONDACC = Y
+  &OLDID1 = &ID
+  &OLDID2 = &Z
+  &OLDID3 = &Z
+  &OLDID4 = &Z
+  &OLDID5 = &Z
+  &OLDID6 = &Z
+  &OLDID7 = &Z
+  &OLDID8 = &Z
+  &OLDID9 = &Z
+)REINIT
+  .CURSOR = &ZCURSOR
+  REFRESH(*)
+
+)PROC
+  VER (&STDACC, NB, LIST Y,N)
+  VER (&CONDACC, NB, LIST Y,N)
+  VER (&OLDID1, NAME)
+  VER (&OLDID2, NAME)
+  VER (&OLDID3, NAME)
+  VER (&OLDID4, NAME)
+  VER (&OLDID5, NAME)
+  VER (&OLDID6, NAME)
+  VER (&OLDID7, NAME)
+  VER (&OLDID8, NAME)
+  VER (&OLDID9, NAME)
+  IF (&OLDID1 = ' ')
+   IF (&OLDID2 = ' ')
+     IF (&OLDID3 = ' ')
+       IF (&OLDID4 = ' ')
+         IF (&OLDID5 = ' ')
+           IF (&OLDID6 = ' ')
+             IF (&OLDID7 = ' ')
+               IF (&OLDID8 = ' ')
+                 IF (&OLDID9 = ' ')
+                   VER (&OLDID1, NB, NAME)
+)END

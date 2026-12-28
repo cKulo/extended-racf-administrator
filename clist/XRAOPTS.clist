@@ -1,0 +1,14 @@
+PROC 0                                                                  00020000
+SET RC = 0                                                              00030000
+DO WHILE &RC = 0                                                        00040000
+   ISPEXEC DISPLAY PANEL(XRAOPTS)                                       00050000
+   SET RC = &LASTCC                                                     00060000
+   SELECT (&RC)                                                         00070000
+      WHEN (0) DO         /* NORMAL PROCESSING                          00080000
+         IF &NRSTR(&ZCMD) = CAN ! &NRSTR(&ZCMD) = CANCEL THEN SET RC = 800081001
+         END                                                            00090000
+      WHEN (8) DO         /* END (PF3)                                  00100000
+         END                                                            00110000
+      OTHERWISE                                                         00120000
+      END                                                               00130000
+   END                                                                  00140000

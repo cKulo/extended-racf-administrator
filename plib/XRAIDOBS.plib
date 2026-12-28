@@ -1,0 +1,15 @@
+)ATTR DEFAULT(%+_)
+  * TYPE (text) INTENS(high) COLOR(turq) HILITE(uscore) SKIP(on)
+  + TYPE (text) INTENS(low) COLOR(turq) SKIP(on)
+  ' TYPE (text) INTENS(low) COLOR(green) SKIP(on)
+  " TYPE (output) COLOR(green)
+  _ TYPE (input) INTENS(high) CAPS(on)
+  ! TYPE (input) INTENS(high) CAPS(on) HILITE(uscore)
+)BODY expand(сс)
+%с-с XRA   Remove Obsolete USER and GROUPs с-с
+%COMMAND ===>_ZCMD
++
++
+)INIT
+)PROC
+)END

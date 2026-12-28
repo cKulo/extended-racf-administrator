@@ -1,0 +1,9 @@
+PROC 0                                                                  00020000
+                                                                        00030000
+ISPEXEC FTOPEN TEMP                                                     00040000
+ISPEXEC FTINCL XRAXTRCT                                                 00050000
+ISPEXEC FTCLOSE                                                         00060000
+ISPEXEC VGET ZTEMPN SHARED                                              00070000
+ISPEXEC LMINIT DATAID(DATAOUT) DDNAME(&ZTEMPN)                          00080000
+ISPEXEC EDIT DATAID(&DATAOUT) PROFILE(CNTL) PANEL(XRAED)                00090000
+ISPEXEC LMFREE DATAID(&DATAOUT)                                         00100000

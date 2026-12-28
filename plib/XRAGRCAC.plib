@@ -1,0 +1,28 @@
+)ATTR DEFAULT(%+_)
+  * TYPE (text) INTENS(high) COLOR(turq) HILITE(uscore) SKIP(on)
+  ' TYPE (text) INTENS(high) COLOR(turq) SKIP(on)
+  " TYPE (output) COLOR(green)
+  ! TYPE (input) INTENS(low) CAPS(on)
+  _ TYPE (input) INTENS(high) CAPS(on)
+)BODY width(&ZSCREENW) expand(//)
+%/-/ XRA   General Resource conditional access list /-/
+%COMMAND ===>_ZCMD                                         / /%SCROLL ===>_Z   +
++
++Class:"CLASS   +   Generic:"GEN+   Universal Access:"UACC
++ Name:"NAME
+
+'Line commands:%LR, LX, RA, US, XR
++                                                             When     When
+*Command  *ID      +*Type    +*Access  +*User Name           +*Class   *Entity
+)MODEL
+_Z        "Z       +"Z       +"Z       +"Z                   +"Z       "Z
+)INIT
+  .ZVARS = '(ZTDAMT, LCMD, ID, TYPE, ACCESS, PGMRNAME, CATYPE, CANAME)'
+
+)REINIT
+  REFRESH(*)
+
+)PROC
+  VER (&LCMD,LIST LR, LX, RA, US, XR, '=')
+
+)END

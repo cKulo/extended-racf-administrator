@@ -1,0 +1,37 @@
+)ATTR DEFAULT(%+_)
+  ^ AREA(dynamic) EXTEND(off) SCROLL(off)
+  * TYPE (text) INTENS(high) COLOR(turq) HILITE(uscore) SKIP(on)
+  + TYPE (text) INTENS(low) COLOR(turq) SKIP(on)
+  ' TYPE (text) INTENS(low) COLOR(green) SKIP(on)
+  " TYPE (output) COLOR(green)
+  _ TYPE (input) INTENS(high) CAPS(on)
+  ! TYPE (input) INTENS(high) CAPS(on) HILITE(uscore)
+)BODY width(&ZSCREENW) expand(//)
+%/-/ XRA   Clone Dataset /-/
+%COMMAND ===>_ZCMD
++
++           Data Set Profile                               Volser  Generic
++  From    '&FROMDS                                     + '&FROMVOL+ '&FROMGEN
++  New     !NEWDS                                       + !NEWVOL+   !Z+
++
++  Delete%From+Data Set Profile  !Z+
++
+)INIT
+  .CURSOR = NEWDS
+  .ZVARS = '(NEWGEN, FROMDEL)'
+  &NEWDS = &FROMDS
+  &NEWVOL = &FROMVOL
+  &NEWGEN = &FROMGEN
+  &FROMDEL = N
+)REINIT
+  .CURSOR = &ZCURSOR
+  REFRESH(*)
+
+)PROC
+  VER(&NEWDS,NONBLANK)
+  VER(&NEWGEN,NONBLANK,LIST Y,N)
+  IF (&NEWVOL ^= '')
+     VER(&NEWGEN,LIST N)
+  VER(&FROMDEL,NONBLANK,LIST Y,N)
+
+)END

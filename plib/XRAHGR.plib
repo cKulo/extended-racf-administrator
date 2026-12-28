@@ -1,0 +1,24 @@
+)BODY EXPAND(сс)
+%Tutorial с-с  eXtended RACF Administrator  с-с Tutorial
+%OPTION  ===>_ZCMD                                                             +
+
+%General resource selection list+
+
+ The following topics are presented in sequence, or may be selected by name:
+
+    %AC+    General resource access list
+    %CA+    General resource conditional access list
+    %CR+    Clone general resource
+    %DR+    delete general resource profile
+    %LR+    List RACF resource description
+    %LX+    List XRA resource description
+    %RB+    Rebuild general resource profile
+    %LV+    List tape volume description
+    %TV+    List tape volume table of content (TVTOC)
+
+)PROC
+   &ZUP = XRAHT
+   &ZSEL = TRANS(&ZCMD
+               AC,XRAHGR
+                )
+)END

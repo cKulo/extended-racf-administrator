@@ -1,0 +1,76 @@
+)ATTR DEFAULT(%+_)
+  ? TYPE (text) INTENS(high) COLOR(turq) HILITE(uscore) SKIP(on)
+  + TYPE (text) INTENS(low) COLOR(turq) SKIP(on)
+  ' TYPE (text) INTENS(low) COLOR(green) SKIP(on)
+  " TYPE (output) COLOR(green)
+  ! TYPE (input) INTENS(high) CAPS(on) HILITE(uscore)
+  š TYPE (input) INTENS(high) CAPS(on) PAD(_)
+  _ TYPE (input) INTENS(high) CAPS(on)
+)BODY width(&ZSCREENW) expand(//)
+%/-/ XRA   Clone a User Id /-/
+%COMMAND ===>_ZCMD
++
++
++              Clone Data Set access !Z+
++      Clone General Resource access !Z+
++  Generate USER.* Data Set Profiles !Z+
++
++        CICS!Z+      DCE!Z+      DFP!Z+      EIM!Z+     KERB!Z+ LANGUAGE!Z+
++      LNOTES!Z+      NDS!Z+  NETVIEW!Z+     OMVS!Z+ OPERPARM!Z+      OVM!Z+
++       PROXY!Z+      TSO!Z+ WORKATTR!Z+
++
++  From             To
++  User Id          User Id     Name
++ "USER    +       !NEWID   +  !NAME                +
++
++
+?Additional ADDUSER Parameters
+šUSERKEYS
+
++
+?Installation Data
+šINSTDATA
+
+
++
+)INIT
+  .ZVARS = '(DSACC, GRACC, GENUDS, +
+             CICS, DCE, DFP, EIM, KERB, LANGUAGE, LNOTES, NDS, NETVIEW, OMVS, +
+             OPERPARM, OVM, PROXY, TSO, WORKATTR)'
+  .CURSOR = NEWID
+  &DSACC = Y
+  &GRACC = Y
+  &GENUDS = Y
+  &CICS = Y
+  &DCE = Y
+  &DFP = Y
+  &EIM = Y
+  &KERB = Y
+  &LANGUAGE = Y
+  &LNOTES = Y
+  &NDS = Y
+  &NETVIEW = Y
+  &OMVS = Y
+  &OPERPARM = Y
+  &OVM = Y
+  &PROXY = Y
+  &TSO = Y
+  &WORKATTR = Y
+  &NEWID = &Z
+)REINIT
+  .CURSOR = &ZCURSOR
+  REFRESH(*)
+
+)PROC
+  VER (&DSACC, NB, LIST Y,N)
+  VER (&GRACC, NB, LIST Y,N)
+  VER (&GENUDS, NB, LIST Y,N)
+  VER (&DFP, NB, LIST Y,N)
+  VER (&TSO, NB, LIST Y,N)
+  VER (&CICS, NB, LIST Y,N)
+  VER (&LANGUAGE, NB, LIST Y,N)
+  VER (&OPERPARM, NB, LIST Y,N)
+  VER (&WORKATTR, NB, LIST Y,N)
+  VER (&NEWID, NB, NAME)
+  VER (&NAME, NB)
+)END

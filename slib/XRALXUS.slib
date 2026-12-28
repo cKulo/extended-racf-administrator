@@ -1,0 +1,29 @@
+---- Information from the XRA data base ----                            00010005
+---- not yet completed, gamma test version                              00011016
+                                                                        00020005
+USER=&NAME  NAME=&PGMR   OWNER=&OWNER    CREATED=&CREDAT                00030005
+ DEFAULT-GROUP=&DEFGRP    PASSDATE=&PWDDATE   PASS-INTERVAL=&PWDINTVL   00040005
+ ATTRIBUTES=&ADSP &SPECIAL &OPERAT &REVOKE                              00050005
+ REVOKE DATE=       RESUME DATE=                                        00070016
+ LAST-ACCESS=                                                           00080016
+ CLASS AUTHORIZATIONS=                                                  00090016
+ INSTALLATION-DATA=                                                     00100016
+ NO-MODEL-NAME                                                          00110005
+ LOGON ALLOWED   (DAYS)          (TIME)                                 00120005
+ ---------------------------------------------                          00130005
+                                                                        00140016
+                                                                        00150008
+)BLANK                                                                  00160008
+  --------------------------------------------------------------------- 00170008
+)DOT CONNECT                                                            00190005
+  GROUP=&GROUP AUTH=&COGPAUTH CONNECT-OWNER=&OWNER CONNECT-DATE=&CODATE 00200006
+    CONNECTS= &CONNECTS  UACC=&COUACC     LAST-CONNECT=&COLASTC         00210015
+    CONNECT ATTRIBUTES=&COATTRIB                                        00220005
+    REVOKE DATE=&CORVDATE   RESUME DATE=&CORSDATE                       00230005
+  --------------------------------------------------------------------- 00240007
+)ENDDOT                                                                 00250005
+                                                                        00260005
+SECURITY-LEVEL=??                                                       00270016
+CATEGORY-AUTHORIZATION                                                  00280005
+ NONE SPECIFIED                                                         00290005
+SECURITY-LABEL=NONE SPECIFIED                                           00300005

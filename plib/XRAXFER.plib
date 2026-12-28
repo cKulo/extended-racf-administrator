@@ -1,0 +1,170 @@
+)ATTR DEFAULT(%+_)
+  * TYPE (text) INTENS(high) COLOR(turq) HILITE(uscore) SKIP(on)
+  + TYPE (text) INTENS(low) COLOR(turq) SKIP(on)
+  ' TYPE (text) INTENS(low) COLOR(green) SKIP(on)
+  " TYPE (output) COLOR(green)
+  _ TYPE (input) INTENS(high) CAPS(on)
+  ! TYPE (input) INTENS(high) CAPS(on) HILITE(uscore)
+)BODY expand(сс)
+%с-с XRA   Transfer Userids с-с
+%COMMAND ===>_ZCMD
++
++              Clone Data Set access !Z+
++      Clone General Resource access !Z+
++
++        CICS!Z+      DCE!Z+      DFP!Z+      EIM!Z+     KERB!Z+ LANGUAGE!Z+
++      LNOTES!Z+      NDS!Z+  NETVIEW!Z+     OMVS!Z+ OPERPARM!Z+      OVM!Z+
++       PROXY!Z+      TSO!Z+ WORKATTR!Z+
++
++             User Id to      Model           Replacement     Replacement
++             Transfere       User Id         Owner           Notify
++  User 1     !OLDID1  +      !MODEL1  +      !OWNER1  +      !NOTIFY1 +
++  User 2     !OLDID2  +      !MODEL2  +      !OWNER2  +      !NOTIFY2 +
++  User 3     !OLDID3  +      !MODEL3  +      !OWNER3  +      !NOTIFY3 +
++  User 4     !OLDID4  +      !MODEL4  +      !OWNER4  +      !NOTIFY4 +
++  User 5     !OLDID5  +      !MODEL5  +      !OWNER5  +      !NOTIFY5 +
++  User 6     !OLDID6  +      !MODEL6  +      !OWNER6  +      !NOTIFY6 +
++  User 7     !OLDID7  +      !MODEL7  +      !OWNER7  +      !NOTIFY7 +
++  User 8     !OLDID8  +      !MODEL8  +      !OWNER8  +      !NOTIFY8 +
++  User 9     !OLDID9  +      !MODEL9  +      !OWNER9  +      !NOTIFY9 +
++
+)INIT
+  .ZVARS = '(DSACC, GRACC, +
+             CICS, DCE, DFP, EIM, KERB, LANGUAGE, LNOTES, NDS, NETVIEW, OMVS,
+             OPERPARM, OVM, PROXY, TSO, WORKATTR)'
+  .CURSOR = OLDID1
+  &DSACC = Y
+  &GRACC = Y
+  &DSACC = Y
+  &GRACC = Y
+  &GENUDS = Y
+  &CICS = Y
+  &DCE = Y
+  &DFP = Y
+  &EIM = Y
+  &KERB = Y
+  &LANGUAGE = Y
+  &LNOTES = Y
+  &NDS = Y
+  &NETVIEW = Y
+  &OMVS = Y
+  &OPERPARM = Y
+  &OVM = Y
+  &PROXY = Y
+  &TSO = Y
+  &WORKATTR = Y
+  &OLDID1 = &ID
+  &MODEL1 = &Z
+  &OWNER1 = &Z
+  &NOTIFY1 = &Z
+  &OLDID2 = &Z
+  &MODEL2 = &Z
+  &OWNER2 = &Z
+  &NOTIFY2 = &Z
+  &OLDID3 = &Z
+  &MODEL3 = &Z
+  &OWNER3 = &Z
+  &NOTIFY3 = &Z
+  &OLDID4 = &Z
+  &MODEL4 = &Z
+  &OWNER4 = &Z
+  &NOTIFY4 = &Z
+  &OLDID5 = &Z
+  &MODEL5 = &Z
+  &OWNER5 = &Z
+  &NOTIFY5 = &Z
+  &OLDID6 = &Z
+  &MODEL6 = &Z
+  &OWNER6 = &Z
+  &NOTIFY6 = &Z
+  &OLDID7 = &Z
+  &MODEL7 = &Z
+  &OWNER7 = &Z
+  &NOTIFY7 = &Z
+  &OLDID8 = &Z
+  &MODEL8 = &Z
+  &OWNER8 = &Z
+  &NOTIFY8 = &Z
+  &OLDID9 = &Z
+  &MODEL9 = &Z
+  &OWNER9 = &Z
+  &NOTIFY9 = &Z
+)REINIT
+  .CURSOR = &ZCURSOR
+  REFRESH(*)
+
+)PROC
+  VER (&DSACC, NB, LIST 'Y','N')
+  VER (&GRACC, NB, LIST 'Y','N')
+  VER (&CICS, NB, LIST 'Y','N')
+  VER (&DCE, NB, LIST 'Y','N')
+  VER (&DFP, NB, LIST 'Y','N')
+  VER (&EIM, NB, LIST 'Y','N')
+  VER (&KERB, NB, LIST 'Y','N')
+  VER (&LANGUAGE, NB, LIST 'Y','N')
+  VER (&LNOTES, NB, LIST 'Y','N')
+  VER (&NDS, NB, LIST 'Y','N')
+  VER (&NETVIEW, NB, LIST 'Y','N')
+  VER (&OMVS, NB, LIST 'Y','N')
+  VER (&OPERPARM, NB, LIST 'Y','N')
+  VER (&OVM, NB, LIST 'Y','N')
+  VER (&PROXY, NB, LIST 'Y','N')
+  VER (&TSO, NB, LIST 'Y','N')
+  VER (&WORKATTR, NB, LIST 'Y','N')
+
+  VER (&OLDID1, NAME)
+  IF (&OLDID1 ^= &Z)
+     VER (&MODEL1, NB, NAME)
+     VER (&OWNER1, NB, NAME)
+     VER (&NOTIFY1, NAME)
+  VER (&OLDID2, NAME)
+  IF (&OLDID2 ^= &Z)
+     VER (&MODEL2, NB, NAME)
+     VER (&OWNER2, NB, NAME)
+     VER (&NOTIFY2, NAME)
+  VER (&OLDID3, NAME)
+  IF (&OLDID3 ^= &Z)
+     VER (&MODEL3, NB, NAME)
+     VER (&OWNER3, NB, NAME)
+     VER (&NOTIFY3, NAME)
+  VER (&OLDID4, NAME)
+  IF (&OLDID4 ^= &Z)
+     VER (&MODEL4, NB, NAME)
+     VER (&OWNER4, NB, NAME)
+     VER (&NOTIFY4, NAME)
+  VER (&OLDID5, NAME)
+  IF (&OLDID5 ^= &Z)
+     VER (&MODEL5, NB, NAME)
+     VER (&OWNER5, NB, NAME)
+     VER (&NOTIFY5, NAME)
+  VER (&OLDID6, NAME)
+  IF (&OLDID6 ^= &Z)
+     VER (&MODEL6, NB, NAME)
+     VER (&OWNER6, NB, NAME)
+     VER (&NOTIFY6, NAME)
+  VER (&OLDID7, NAME)
+  IF (&OLDID7 ^= &Z)
+     VER (&MODEL7, NB, NAME)
+     VER (&OWNER7, NB, NAME)
+     VER (&NOTIFY7, NAME)
+  VER (&OLDID8, NAME)
+  IF (&OLDID8 ^= &Z)
+     VER (&MODEL8, NB, NAME)
+     VER (&OWNER8, NB, NAME)
+     VER (&NOTIFY8, NAME)
+  VER (&OLDID9, NAME)
+  IF (&OLDID9 ^= &Z)
+     VER (&MODEL9, NB, NAME)
+     VER (&OWNER9, NB, NAME)
+     VER (&NOTIFY9, NAME)
+  IF (&OLDID1 = ' ')
+   IF (&OLDID2 = ' ')
+     IF (&OLDID3 = ' ')
+       IF (&OLDID4 = ' ')
+         IF (&OLDID5 = ' ')
+           IF (&OLDID6 = ' ')
+             IF (&OLDID7 = ' ')
+               IF (&OLDID8 = ' ')
+                 IF (&OLDID9 = ' ')
+                   VER (&OLDID1, NB, NAME)
+)END

@@ -1,0 +1,35 @@
+)ATTR
+  _ TYPE(INPUT) CAPS(OFF) INTENS(HIGH) FORMAT(EBCDIC)
+  ! AREA(DYNAMIC) EXTEND(ON) SCROLL(ON)
+  + TYPE(TEXT) INTENS(LOW)
+  š TYPE(OUTPUT) INTENS(HIGH) PAD(-) CAPS(OFF)
+ 01 TYPE(DATAOUT) INTENS(LOW)
+ 02 TYPE(DATAOUT) INTENS(HIGH)
+ 0B TYPE(DATAOUT) INTENS(HIGH) FORMAT(DBCS)
+ 0C TYPE(DATAOUT) INTENS(HIGH) FORMAT(EBCDIC)
+ 0D TYPE(DATAOUT) INTENS(HIGH) FORMAT(EBCDIC)
+ 10 TYPE(DATAOUT) INTENS(LOW)  FORMAT(DBCS)
+ 11 TYPE(DATAOUT) INTENS(LOW)  FORMAT(EBCDIC)
+ 12 TYPE(DATAOUT) INTENS(LOW)  FORMAT(EBCDIC)
+)BODY WIDTH(&ZWIDTH) EXPAND(//)
+šTITLE ----------------------------------------/-/---%LINEšZLINES  %COLšZCOLUMS+
+%COMMAND ===>_ZCMD                             / /            %SCROLL ===>_Z   +
+!ZDATA ---------------------------------/ /------------------------------------!
+!                                       / /                                    !
+! --------------------------------------/-/------------------------------------!
+)INIT
+  .HELP = &Z
+  .ZVARS = 'ZSCBR'
+  IF (&TITLE = ' ')
+     &TITLE = 'Display of command output'
+
+)REINIT
+  REFRESH(ZCMD,ZSCBR,ZDATA,ZLINES,ZCOLUMS)
+  .ATTRCHAR(+) = 'INTENS(&ZINTEN)'
+
+)PROC
+  &ZCURSOR = .CURSOR
+  &ZCSROFF = .CSRPOS
+  &ZLVLINE = LVLINE(ZDATA)
+
+)END

@@ -1,0 +1,31 @@
+)ATTR
+  * TYPE(text) INTENS(high) HILITE(blink)
+  # TYPE(text) INTENS(low) HILITE(blink)
+)BODY EXPAND(сс)
+%Tutorial с-с  eXtended RACF Administrator  с-с Tutorial
+%OPTION  ===>_ZCMD                                                             +
+
+
+
+
+
+
+
+
+ The following topics are presented in sequence, or may be selected:
+
+      %1+ Overview of%XRA+
+      %2+ Panel fields
+      %3+ Primary Commands
+      *N  Whats new?+
+
+ "eXtended RACF Administrator" by Christian Kulovits/PDCS, 1993
+
+)PROC
+   &ZSEL = TRANS(&ZCMD
+                1,XRAH1
+                2,XRAH2
+                3,XRAH3
+                N,XRAHN
+                )
+)END

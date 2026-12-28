@@ -1,0 +1,308 @@
+PROC 0 TEST                                                             00010006
+                                                                        00030000
+CONTROL ASIS NOFLUSH                                                    00030102
+IF &TEST = TEST THEN CONTROL CONLIST SYMLIST                            00031000
+                                                                        00032000
+ISPEXEC CONTROL DISPLAY SAVE                                            00040000
+ISPEXEC TBCREATE OPTS NOWRITE REPLACE +                                 00050000
+        KEYS(TYPE, CLASS) +                                             00060005
+        NAMES(LCMD, DESC, STATUS, CMD, NAMELIST, EXPAND)                00070006
+SET STATUS = Deleted                                                    00071006
+ISPEXEC TBSARG OPTS NAMECOND(STATUS,NE)                                 00080006
+                                                                        00084006
+NGLOBAL GLOBALNL, GENERICNL, RACLISTNL                                  00090105
+NGLOBAL CMDID                                                           00090207
+                                                                        00091005
+SET TDTOP = 0                                                           00100000
+SET CUR =                                                               00110001
+SET CSR = 0                                                             00120001
+SET OCMD =                                                              00180000
+SET RCMD =                                                              00181003
+                                                                        00182005
+SYSCALL SETROPTS                                                        00183005
+SYSCALL INITOPTS                                                        00190000
+                                                                        00201005
+SET RC = 0                                                              00210000
+DO UNTIL &RC >= 8                                                       00220000
+   ISPEXEC CONTROL ERRORS RETURN                                        00230000
+   IF &RC = 0 THEN DO                                                   00240000
+      ISPEXEC TBTOP OPTS                                                00250000
+      ISPEXEC TBSKIP OPTS NUMBER(&TDTOP)                                00260000
+      ISPEXEC TBDISPL OPTS PANEL(XRASSO6) +                             00270000
+                           CURSOR(&CUR) +                               00280000
+                           CSRROW(&CSR) +                               00290000
+                           ROWID(ROWID) +                               00300000
+                           POSITION(CRP) +                              00310000
+                           AUTOSEL(NO)                                  00320000
+      END                                                               00330000
+   ELSE ISPEXEC TBDISPL OPTS CURSOR(&CUR) +                             00340000
+                             CSRROW(&CSR) +                             00350000
+                             ROWID(ROWID) +                             00360000
+                             POSITION(CRP) +                            00370000
+                             AUTOSEL(NO)                                00380000
+   SET RC = &LASTCC                                                     00390000
+   ISPEXEC CONTROL ERRORS CANCEL                                        00400000
+                                                                        00410000
+   SET TDTOP = &ZTDTOP                                                  00420000
+   SET TDSELS = &ZTDSELS                                                00430000
+                                                                        00440000
+   SET SYSDVAL = &NRSTR(&ZCMD)                                          00441003
+   READDVAL PCMD O1                                                     00442003
+                                                                        00443003
+   SELECT (&NRSTR(&PCMD))                                               00444003
+      WHEN ()                                                           00445003
+      WHEN (CANCEL ! CAN) DO                                            00446003
+         SET RC = 8                                                     00453004
+         END                                                            00454003
+      OTHERWISE DO                                                      00455003
+         SET ZERRALRM = YES                                             00456003
+         SET ZERRSM = Invalid command                                   00457003
+         SET ZERRLM = '&NRSTR(&PCMD)' is not a valid primary command    00458003
+         SET CUR = ZCMD                                                 00459003
+         ISPEXEC SETMSG MSG(XRA001)                                     00459105
+         SET RC = 2                                                     00459205
+         END                                                            00459303
+      END                                                               00459403
+                                                                        00460003
+   IF &RC = 4 ! &TDSELS > 0 THEN DO                                     00562003
+      SET CUR = LCMD                                                    00570000
+      SET CSR = &CRP                                                    00580000
+      IF &STR(&LCMD) = &STR(=) THEN SET LCMD = &STR(&OCMD)              00590000
+                               ELSE SET OCMD = &STR(&LCMD)              00600000
+      SELECT (&STR(&LCMD))                                              00610000
+         WHEN (S) DO                                                    00620006
+            IF &STATUS = &STR() THEN DO                                 00620106
+               SET LCMD =                                               00621103
+               IF &EXPAND = YES THEN DO                                 00621506
+                  SET STATUS = Expanded                                 00621606
+                  ISPEXEC TBMOD OPTS                                    00621706
+                  SET STRING = &NRSTR(&NAMELIST)                        00621806
+                  DO UNTIL &NRSTR(&STRING) = &STR()                     00621906
+                     SYSCALL GTOKEN CLASS STRING                        00622006
+                     SET LCMD =                                         00622206
+                     SET DESC = &NRSTR(    &CLASS)                      00622306
+                     SET STATUS =                                       00622406
+                     SET CMD = &NRSTR(&CLASS)                           00622506
+                     SET NAMELIST =                                     00622606
+                     SET EXPAND = NO                                    00622706
+                     ISPEXEC TBADD OPTS                                 00622806
+                     END                                                00622906
+                  END                                                   00623106
+               ELSE DO                                                  00623206
+                  SET RCMD = &STR(SETROPTS REFRESH)                     00623707
+                  SET &&TYPE.CMD = &SYSNSUB(2,&&&TYPE.CMD &CMD)         00623807
+                  SET STATUS = Selected                                 00624007
+                  ISPEXEC TBMOD OPTS                                    00624107
+                  END                                                   00624206
+               IF &TYPE = GLOBAL ! +                                    00624306
+                  &TYPE = GENERIC ! +                                   00624406
+                  &TYPE = RACLIST +                                     00624506
+               THEN DO                                                  00624606
+                  IF &STR(&CLASS) = &STR(*) THEN SET CLASS = &STR( )    00624706
+                                            ELSE SET CLASS = &STR(*)    00624806
+                  SET STATUS = Deleted                                  00624906
+                  ISPEXEC TBMOD OPTS                                    00625006
+                  END                                                   00625106
+               END                                                      00625203
+            END                                                         00626003
+         OTHERWISE                                                      01040000
+         END                                                            01050000
+      END                                                               01060000
+                                                                        01070000
+   IF &RC = 8 THEN DO                                                   01080000
+      ISPEXEC TBEND OPTS                                                01090000
+      IF &NRSTR(&RCMD) ^= &STR() THEN +                                 01092005
+      IF (&ZCMD = END ! &ZCMD = &STR()) THEN DO                         01092105
+         SYSCALL LMINIT                                                 01092207
+         SET GLOBALCMD = &SYSXSTRIP(&NRSTR(&GLOBALCMD))                 01092307
+         SET GENERICCMD = &SYSXSTRIP(&NRSTR(&GENERICCMD))               01092407
+         SET RACLISTCMD = &SYSXSTRIP(&NRSTR(&RACLISTCMD))               01092507
+         IF &NRSTR(&PCTCMD) ^= &STR() THEN +                            01092707
+            SET RCMD = &NRSTR(&RCMD &PCTCMD)                            01092807
+         IF &NRSTR(&GLOBALCMD) ^= &STR() THEN +                         01092907
+            SET RCMD = &NRSTR(&RCMD GLOBAL(&GLOBALCMD))                 01093007
+         IF &NRSTR(&GENERICCMD) ^= &STR() THEN +                        01093107
+            SET RCMD = &NRSTR(&RCMD GENERIC(&GENERICCMD))               01093207
+         IF &NRSTR(&RACLISTCMD) ^= &STR() THEN +                        01093307
+            SET RCMD = &NRSTR(&RCMD RACLIST(&RACLISTCMD))               01093407
+         SYSCALL LMPUT RCMD                                             01093507
+         SET RC = 0                                                     01093607
+         SYSCALL LMEDIT RC                                              01093707
+         SYSCALL LMFREE                                                 01093807
+         END                                                            01094005
+      END                                                               01100000
+   END                                                                  01110000
+                                                                        01120000
+ISPEXEC CONTROL DISPLAY RESTORE                                         01130000
+                                                                        01160000
+                                                                        01170000
+INITOPTS:PROC 0                                                         01180000
+                                                                        01180100
+   SET LCMD =                                                           01180203
+   SET STATUS =                                                         01180306
+                                                                        01180403
+   SET TYPE = PCT                                                       01180505
+   SET CLASS = &STR()                                                   01180606
+   SET DESC = &STR(Program Control Tables         WHEN(PROGRAM))        01180706
+   SET CMD = &STR(WHEN(PROGRAM))                                        01180906
+   SET NAMELIST =                                                       01181005
+   SET EXPAND = NO                                                      01181103
+   ISPEXEC TBADD OPTS                                                   01181206
+                                                                        01181300
+   SET TYPE = GLOBAL                                                    01181405
+   SET CLASS = &STR(*)                                                  01181505
+   SET DESC = &STR(All Global Classes             GLOBAL(*))            01181606
+   SET CMD = &STR(*)                                                    01181806
+   SET NAMELIST =                                                       01181906
+   SET EXPAND = NO                                                      01182003
+   ISPEXEC TBADD OPTS                                                   01182106
+                                                                        01182200
+   SET TYPE = GENERIC                                                   01182305
+   SET CLASS = &STR(*)                                                  01182405
+   SET DESC = &STR(All Generic Classes            GENERIC(*))           01182506
+   SET CMD = &STR(*)                                                    01182706
+   SET NAMELIST =                                                       01182806
+   SET EXPAND = NO                                                      01182903
+   ISPEXEC TBADD OPTS                                                   01183006
+                                                                        01183100
+   SET TYPE = RACLIST                                                   01183205
+   SET CLASS = &STR(*)                                                  01183305
+   SET DESC = &STR(All In-Storage Classes         RACLIST(*))           01183406
+   SET CMD = &NRSTR(&RACLISTNL)                                         01183607
+   SET NAMELIST =                                                       01183706
+   SET EXPAND = NO                                                      01183805
+   ISPEXEC TBADD OPTS                                                   01184006
+                                                                        01190000
+   SET TYPE = GLOBAL                                                    01190105
+   SET CLASS = &STR()                                                   01190206
+   SET DESC = &STR(Selected Global Classes        GLOBAL(....))         01191006
+   SET CMD =                                                            01193106
+   SET NAMELIST = &NRSTR(&GLOBALNL)                                     01193205
+   SET EXPAND = YES                                                     01193303
+   ISPEXEC TBADD OPTS                                                   01194006
+                                                                        01195003
+   SET TYPE = GENERIC                                                   01195105
+   SET CLASS = &STR()                                                   01195206
+   SET DESC = &STR(Selected Generic Classes       GENERIC(....))        01196006
+   SET CMD =                                                            01198106
+   SET NAMELIST = &NRSTR(&GENERICNL)                                    01198205
+   SET EXPAND = YES                                                     01198303
+   ISPEXEC TBADD OPTS                                                   01199006
+                                                                        01199103
+   SET TYPE = RACLIST                                                   01199205
+   SET CLASS = &STR()                                                   01199306
+   SET DESC = &STR(Selected In-Storage Classes    RACLIST(....))        01199406
+   SET CMD =                                                            01199606
+   SET NAMELIST = &NRSTR(&RACLISTNL)                                    01199705
+   SET EXPAND = YES                                                     01199803
+   ISPEXEC TBADD OPTS                                                   01199906
+                                                                        01200003
+   ISPEXEC TBTOP OPTS                                                   01200103
+   END /* INITOPTS                                                      01200203
+                                                                        01200303
+                                                                        01201000
+                                                                        01210000
+SETROPTS: PROC 0                                                        01220005
+                                                                        01220103
+   SET MSG = &SYSMSG                                                    01230000
+   SET SYSMSG = ON                                                      01240000
+   SET SYSOUTTRAP=5000                                                  01250000
+   SETROPTS LIST                                                        01260000
+   SET RC = &LASTCC                                                     01270000
+   SET OUTLINE=&SYSOUTLINE                                              01280000
+   SET OUTTRAP=&SYSOUTTRAP                                              01290000
+   SET SYSOUTTRAP=0                                                     01300000
+   SET SYSMSG = &MSG                                                    01310000
+                                                                        01320000
+   NGLOBAL I OUTLINE                                                    01330005
+   SET LINE =                                                           01350000
+   IF &RC = 0 THEN DO                                                   01370000
+      DO I = 1 TO &OUTLINE WHILE &OUTTRAP GT &I                         01380000
+         SET STRING = &STR(&SYSNSUB(2,&&SYSOUTLINE&I))                  01390000
+         IF &SUBSTR(1:1,&NRSTR(&STRING)) ^= &STR() +                    01410005
+         THEN DO                                                        01420005
+            IF &I > 1 THEN SYSCALL FILTER LINE                          01430005
+            SET LINE = &SYSXSTRIP(&NRSTR(&STRING))                      01440005
+            END                                                         01450005
+         ELSE SET LINE = &NRSTR(&LINE) &SYSXSTRIP(&NRSTR(&STRING))      01460005
+         END                                                            01510000
+      SYSCALL FILTER LINE                                               01520005
+      END                                                               01530000
+                                                                        01540000
+   FILTER: PROC 1 LINE                                                  01550005
+      SYSREF LINE                                                       01560000
+                                                                        01570000
+      SET IEQ = &SYSINDEX(&STR(=),&NRSTR(&LINE))                        01580000
+      IF &IEQ > 0 THEN DO                                               01590000
+         SET TYPE = &SUBSTR(1:&IEQ-2,&NRSTR(&LINE))                     01600000
+         SET LINE = &SYSXSTRIP(&SUBSTR(&IEQ+1:+                         01610000
+                                       &LENGTH(&NRSTR(&LINE)),+         01620000
+                                       &NRSTR(&LINE)))                  01630000
+         SELECT (&NRSTR(&TYPE))                                         01650000
+            WHEN (GENERIC PROFILE CLASSES) +                            01740000
+               SET GENERICNL = &NRSTR(&LINE)                            01750005
+            WHEN (GLOBAL CHECKING CLASSES) +                            01800000
+               SET GLOBALNL = &NRSTR(&LINE)                             01801005
+            WHEN (RACLIST CLASSES) DO                                   01820005
+               SET RACLISTNL = &NRSTR(&LINE)                            01821005
+               SET I = &OUTLINE                                         01822005
+               END                                                      01823005
+            OTHERWISE                                                   01960005
+            END                                                         02010000
+         END                                                            02080000
+      END /* FILTER                                                     02140005
+   END /* SETROPTS                                                      02141005
+                                                                        02150000
+                                                                        02151005
+GTOKEN: PROC 2 TOKEN STRING                                             02160005
+   SYSREF TOKEN STRING                                                  02170005
+                                                                        02171005
+   SET SYSDVAL = &NRSTR(&STRING)                                        02180005
+   READDVAL TOKEN                                                       02190005
+   SET TKL = &LENGTH(&NRSTR(&TOKEN))                                    02200005
+   IF &TKL = &LENGTH(&NRSTR(&STRING)) THEN SET STRING =                 02210005
+   ELSE SET STRING = &SYSXSTRIP(&SUBSTR(&TKL+1:+                        02220005
+                                        &LENGTH(&NRSTR(&STRING)),+      02230005
+                                        &NRSTR(&STRING)))               02240005
+   END /*GTOKEN                                                         02250005
+                                                                        02251007
+                                                                        02252007
+LMINIT: PROC 0                                                          02260007
+/* ISPEXEC LMINIT DATAID(CMDID) DDNAME(XRAGCMD) ENQ(EXCLU)              02270007
+   ISPEXEC VGET ZTEMPN SHARED                                           02280007
+   ISPEXEC LMINIT DATAID(CMDID) DDNAME(&ZTEMPN) ENQ(EXCLU)              02290007
+   ISPEXEC LMOPEN DATAID(&CMDID) OPTION(OUTPUT)                         02300007
+   END                                                                  02310007
+                                                                        02320007
+LMPUT: PROC 1 CMD DATA(72)                                              02330007
+   SYSREF CMD                                                           02340007
+   DO UNTIL (&L = 0)                                                    02350007
+      SET L = &LENGTH(&NRSTR(&CMD))                                     02360007
+      IF &L < &DATA-2 THEN SET E = &L                                   02370007
+                      ELSE SET E = &DATA-2                              02380007
+      SET LINE = &SUBSTR(1:&E,&NRSTR(&CMD))                             02390007
+      IF &L > &E THEN DO                                                02400007
+         SET LINE = &NRSTR(&LINE.+)                                     02410007
+         SET CMD = &SUBSTR(&E+1:&L,&NRSTR(&CMD))                        02420007
+         END                                                            02430007
+      ELSE SET CMD =                                                    02440007
+      SET L = &LENGTH(&NRSTR(&CMD))                                     02450007
+      ISPEXEC LMPUT DATAID(&CMDID) +                                    02460007
+                    MODE(INVAR) +                                       02470007
+                    DATALOC(LINE) +                                     02480007
+                    DATALEN(&DATA)                                      02490007
+      END                                                               02500007
+   END                                                                  02510007
+                                                                        02520007
+LMEDIT: PROC 1 RC                                                       02530007
+   SYSREF RC                                                            02540007
+   ISPEXEC LMCLOSE DATAID(&CMDID)                                       02550007
+   ISPEXEC CONTROL DISPLAY SAVE                                         02560007
+   ISPEXEC EDIT DATAID(&CMDID) PANEL(XRAED) MACRO(XRAIMAC)              02570007
+   ISPEXEC CONTROL DISPLAY RESTORE                                      02580007
+   SET RC = 0                                                           02590007
+   END                                                                  02600007
+                                                                        02610007
+LMFREE: PROC 0                                                          02620007
+   ISPEXEC LMFREE DATAID(&CMDID)                                        02630007
+   END                                                                  02640007

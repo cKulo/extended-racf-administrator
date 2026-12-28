@@ -1,0 +1,30 @@
+)ATTR DEFAULT(%+_)
+  % TYPE (text) INTENS(high) COLOR(white)
+  + TYPE (text) INTENS(low) COLOR(turq)
+  ץ TYPE (text) INTENS(low) COLOR(yellow)
+  ^ TYPE (text) INTENS(non)
+)BODY expand(בב)
+%ב-ב  XRA - System Security Options  ב-ב
+%OPTION ===>_ZCMD                                                              +
++
++
++    %1+  Display          - Display the current status of options.
++    %2+  Audit            -^Set auditing options.
++    %3+  Class Options    -^Set class related options.
++    %4+  Password         -^Set password control options.
++    %5+  Other Options    -^Set other system security options.
++    %6+  Refresh          - Refresh in-storage information.
++    %7+  Language         -^Set default national languages.
++
+)INIT
+  .HELP = XRAH
+  &ZHTOP = XRAH
+  &ZHINDEX = ''
+)PROC
+  &ZSEL   = TRANS(TRUNC(&ZCMD,'.')
+                1,'CMD(%XRASSO1)'
+                6,'CMD(%XRASSO6)'
+                X,'END'
+              ' ',' '
+                *,'?' )
+)END

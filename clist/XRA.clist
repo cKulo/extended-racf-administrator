@@ -1,0 +1,87 @@
+PROC 0 LIBDEF OPT()                                                     00010008
+                                                                        00020007
+CONTROL ASIS NOLIST NOMSG NOFLUSH                                       00040008
+ISPEXEC VGET (XRATEST) PROFILE                                          00050114
+ISPEXEC VGET (&SYSICMD) SHARED                                          00050214
+IF &XRATEST = TEST ! &SYSNSUB(2,&&&SYSICMD) = TEST +                    00050308
+   THEN CONTROL CONLIST SYMLIST LIST MSG                                00050408
+                                                                        00050507
+NGLOBAL SSNM, LOCATION, RACF                                            00051006
+                                                                        00060006
+IF &SYSISPF = NOT ACTIVE THEN DO                                        00070002
+   PDF CMD(%XRA LIBDEF &TEST) NEWAPPL(XRA)                              00100006
+   EXIT                                                                 00110002
+   END                                                                  00120002
+                                                                        00130002
+ISPEXEC VGET (ZAPPLID)                                                  00250002
+IF &ZAPPLID ^= XRA THEN DO                                              00260002
+   ISPEXEC SELECT CMD(%XRA LIBDEF &TEST) NEWAPPL(XRA)                   00290006
+   EXIT CODE(&LASTCC)                                                   00300002
+   END                                                                  00310002
+                                                                        00320002
+IF &LIBDEF = LIBDEF THEN DO                                             00430002
+   ISPEXEC LIBDEF ISPLLIB DATASET ID('DSNA.DSNLOAD')                    00440123
+   ISPEXEC LIBDEF ISPPLIB DATASET ID('XRA.LIB.PLIB')                    00441023
+   ISPEXEC LIBDEF ISPMLIB DATASET ID('XRA.LIB.MLIB')                    00450002
+   ISPEXEC LIBDEF ISPSLIB DATASET ID('XRA.LIB.SLIB')                    00451002
+   END                                                                  00460002
+                                                                        00460104
+SYSCALL DB2QUALIFIER                                                    00462005
+SYSCALL TIMESTAMP                                                       00463006
+                                                                        00470002
+ISPEXEC SELECT PANEL(XRA) OPT(&OPT)                                     00480003
+                                                                        00490004
+                                                                        00491004
+DB2QUALIFIER: PROC 0                                                    00491105
+                                                                        00491205
+   SELECT (&SYSXSMFID)                                                  00493005
+      WHEN (IPO1 ! SY1) SET SSNM = DSNA                                 00494022
+      WHEN (IPO2 ! SY2) SET SSNM = DSNA                                 00499025
+      WHEN (IPO3 ! SY3) SET SSNM = DSNC                                 00499116
+      WHEN (IPO4 ! SY4) SET SSNM = DSNC                                 00499222
+      OTHERWISE SET SSNM = DSNA                                         00499505
+      END                                                               00500005
+   SET LOCATION = ATAUA0_DSNA                                           00500809
+   SET RACF = &LOCATION..RACF                                           00500905
+   ISPEXEC VPUT (SSNM, LOCATION, RACF) SHARED                           00501005
+   END /* DB2QUALIFIER                                                  00501105
+                                                                        00501205
+                                                                        00501305
+TIMESTAMP: PROC 0                                                       00502004
+                                                                        00510004
+   SET RDBDATE = &STR(-- N/A --)                                        00520004
+   SET RDBTIME = &STR(-- N/A --)                                        00530004
+                                                                        00540004
+   CONTROL MSG NOLIST                                                   00550004
+   SET SYSOUTTRAP=10                                                    00560004
+   EXECSQL 'SELECT LOADRLASTTIME +                                      00570017
+              FROM ATAUA0_DSNA.SYSIBM.TABLESPACESTATS +                 00580017
+             WHERE DBNAME = ''RACFDB2'' +                               00590004
+               AND NAME = ''IRRDBU00''' +                               00600021
+      SYSTEM(&SSNM) NOHEADER LIMIT(&SYSOUTTRAP)                         00620004
+   SET OUTLINE=&SYSOUTLINE                                              00630004
+   SET OUTTRAP=&SYSOUTTRAP                                              00640004
+   SET SYSOUTTRAP=0                                                     00650004
+   CONTROL NOMSG                                                        00660004
+   SET SYSDVAL = &STR(&SQLSUBSTR)                                       00670004
+   READDVAL A1                                                          00680004
+   SET RC = 4                                                           00690004
+   DO LINE=1 TO &OUTLINE WHILE &OUTTRAP > &LINE                         00700004
+      SET SYSDVAL=&STR(&SYSNSUB(2,&&SYSOUTLINE&LINE))                   00710004
+      READDVAL LINETYP                                                  00720004
+      SELECT (&LINETYP)                                                 00730004
+         WHEN (SQLROW) DO                                               00740004
+            SET RC = 0                                                  00750004
+            SET TMSTMP = &SUBSTR(&A1,&NRSTR(&SYSDVAL))                  00760004
+            SET RDBDATE = &SUBSTR(1:10,&STR(&TMSTMP)                    00770004
+            SET RDBTIME = &SUBSTR(12:19,&STR(&TMSTMP)                   00780004
+            END                                                         00790004
+         OTHERWISE DO                                                   00800004
+            WRITE &SYSDVAL                                              00810004
+            SET RC = 12                                                 00820004
+            END                                                         00830004
+         END                                                            00840004
+      END                                                               00850004
+   ISPEXEC VPUT (RDBDATE, RDBTIME) SHARED                               00860004
+   RETURN CODE(&RC)                                                     00870004
+   END                                                                  00880004

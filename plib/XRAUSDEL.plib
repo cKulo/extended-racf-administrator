@@ -1,0 +1,40 @@
+)ATTR DEFAULT(%+_)
+  ^ AREA(dynamic) EXTEND(off) SCROLL(off)
+  * TYPE (text) INTENS(high) COLOR(turq) HILITE(uscore) SKIP(on)
+  + TYPE (text) INTENS(low) COLOR(turq) SKIP(on)
+  ' TYPE (text) INTENS(low) COLOR(green) SKIP(on)
+  " TYPE (output) COLOR(green)
+  ! TYPE (input) INTENS(high) CAPS(on) HILITE(uscore)
+)BODY width(&ZSCREENW) expand(//)
+%/-/ XRA   Delete User Id /-/
+%COMMAND ===>_ZCMD
++
++  User to
++  Delete             Owner         Notify
++ "USER    +         !OWNER   +    !NOTIFY  +
++
++           Name:'&NAME
++  Creation Date:'&CREDAT
++          Owner:'&UOWNER
++  Default Group:'&DFLTGRP
++ Last Init Date:'&INITDATE
++           Time:'&INITTIME
++
+*Installation Data
+'^INSTDATA                                                                    ^
+ ^                                                                            ^
+ ^                                                                            ^
+*
+)INIT
+  .CURSOR = OWNER
+  &UOWNER = &OWNER
+  &OWNER = &Z
+  &NOTIFY = &Z
+)REINIT
+  .CURSOR = &ZCURSOR
+  REFRESH(*)
+
+)PROC
+  VER (&OWNER, NB, NAME)
+  VER (&NOTIFY, NAME)
+)END

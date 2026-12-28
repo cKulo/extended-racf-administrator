@@ -1,0 +1,30 @@
+)ATTR DEFAULT(%+_)
+  * TYPE (text) INTENS(high) COLOR(turq) HILITE(uscore) SKIP(on)
+  ' TYPE (text) INTENS(high) COLOR(turq) SKIP(on)
+  " TYPE (output) COLOR(green)
+  ! TYPE (input) INTENS(low) CAPS(on)
+  _ TYPE (input) INTENS(high) CAPS(on)
+)BODY expand(сс)
+%с-с XRA   SETROPTS REFRESH с-с
+%COMMAND ===>_ZCMD                                            %SCROLL ===>_Z   +
++
+'After you have made your selections, enter%END'to generate command or
+'                                          %CANCEL'to exit
+'Line commands:%S
++
+*Command + *Description
+)MODEL ROWS(SCAN)
+_Z         "Z                                                       +"Z
+)INIT
+  .HELP = XRAH
+  .ZVARS = '(ZTDAMT, LCMD, DESC, STATUS)'
+  IF (.CURSOR = '')
+     .CURSOR = ZCMD
+
+)REINIT
+  REFRESH(*)
+
+)PROC
+  VER (&LCMD,LIST S,'=')
+
+)END

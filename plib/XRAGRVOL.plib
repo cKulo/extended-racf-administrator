@@ -1,0 +1,27 @@
+)ATTR DEFAULT(%+_)
+  * TYPE (text) INTENS(high) COLOR(turq) HILITE(uscore) SKIP(on)
+  ^ AREA(DYNAMIC)
+  < TYPE (dataout) INTENS(high) COLOR(turq) HILITE(uscore) SKIP(on)
+  õ TYPE (text) INTENS(high) COLOR(turq) SKIP(on)
+  " TYPE (output) COLOR(green)
+  ! TYPE (input) INTENS(low) CAPS(on)
+  _ TYPE (input) INTENS(high) CAPS(on)
+)BODY width(&ZSCREENW) expand(//)
+%/-/ XRA   General Resource Volume list /-/
+%COMMAND ===>_ZCMD                                         / /%SCROLL ===>_Z   +
++
++Class:"CLASS   +   Generic:"GEN+   Universal Access:"UACC
++ Name:"NAME
++
+%VL+- Display volume list
++
+*Command +*Volume                                                           / /
+)MODEL
+_Z       +"Z
+)INIT
+  .ZVARS = '(ZTDAMT, LCMD, VOLUME)'
+)REINIT
+  REFRESH(*)
+)PROC
+  VER (&LCMD,LIST VL, '=')
+)END

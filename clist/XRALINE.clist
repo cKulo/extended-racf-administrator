@@ -1,0 +1,56 @@
+ISREDIT MACRO (TEST) NOPROCESS                                          00010000
+                                                                        00020000
+IF &TEST = TEST THEN CONTROL LIST SYMLIST CONLIST                       00021600
+CONTROL ASIS NOFLUSH NOMSG NOPROMPT                                     00021700
+ISPEXEC CONTROL ERRORS RETURN                                           00021800
+                                                                        00021900
+SET ZERRALRM = NO                                                       00022000
+SET ZERRHM = ISR20000                                                   00023000
+                                                                        00023100
+ISREDIT (CAPS) = CAPS                                                   00023200
+ISREDIT CAPS = OFF                                                      00023300
+ISREDIT (CSRROW,CSRCOL) = CURSOR                                        00023400
+IF &CSRROW = 0 THEN SET CSRROW = 1                                      00023500
+                                                                        00023600
+ISREDIT PROCESS DEST RANGE S                                            00023700
+SET LCC = &LASTCC                                                       00023800
+ISREDIT (DEST) = LINENUM .ZDEST                                         00023900
+ISREDIT (FROW) = LINENUM .ZFRANGE                                       00024000
+ISREDIT (LROW) = LINENUM .ZLRANGE                                       00025000
+SELECT (&LCC)                                                           00026000
+   WHEN (4) DO                                                          00027000
+      SET FROW = &CSRROW                                                00028000
+      SET LROW = &CSRROW                                                00029000
+      END                                                               00029100
+   WHEN (8) SET DEST = &LROW                                            00029200
+   WHEN (12) DO                                                         00029300
+      SET FROW = &CSRROW                                                00029400
+      SET LROW = &CSRROW                                                00029500
+      SET DEST = &CSRROW                                                00029600
+      END                                                               00029700
+   WHEN (16) DO                                                         00029800
+      SET ZERRALRM = YES                                                00029900
+      SET ZERRSM = Command not recognized                               00030000
+      SET ZERRLM = This command is not a valid line command. +          00040000
+                   Correct it or blank it out                           00041000
+      ISPEXEC SETMSG MSG(ISRZ002)                                       00042000
+      EXIT CODE(4)                                                      00043000
+      END                                                               00043100
+   OTHERWISE                                                            00043200
+   END                                                                  00043300
+                                                                        00043400
+SET CMD =                                                               00043500
+DO I = &FROW TO &LROW                                                   00043600
+   ISREDIT (LINE) = LINE &I                                             00043700
+   SET CMD = &NRSTR(&CMD &LINE)                                         00043800
+   END                                                                  00043900
+SET MSG = &SYSMSG                                                       00044000
+SET LIST = &SYSLIST                                                     00044100
+SET SYSMSG = ON                                                         00044200
+SET SYSLIST = ON                                                        00044300
+&CMD                                                                    00044500
+SET SYSMSG = &MSG                                                       00045000
+SET SYSLIST = &LIST                                                     00046000
+                                                                        00047000
+EXIT CODE(0)                                                            00340000
+ISREDIT MEND                                                            00350000

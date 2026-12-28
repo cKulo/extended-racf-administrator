@@ -1,0 +1,62 @@
+)ATTR DEFAULT(%+_)
+  ^ AREA(dynamic) EXTEND(off) SCROLL(off)
+  * TYPE (text) INTENS(high) COLOR(turq) HILITE(uscore) SKIP(on)
+  ' TYPE (text) INTENS(low) COLOR(turq) SKIP(on)
+  " TYPE (output) COLOR(green)
+  ! TYPE (input) INTENS(high) CAPS(on) HILITE(uscore)
+  _ TYPE (input) INTENS(high) CAPS(on)
+)BODY width(&ZSCREENW) expand(//)
+%/-/ XRA   Clone Group /-/
+%COMMAND ===>_ZCMD
+'
+'   Old       New                                            Superior
+'  Group     Group     Access  Connect  Rename    Owner      Group
+' "GROUP   !NEWGROUP+   !Z+     !Z+      !Z+     !OWNER   +  !SUPGROUP+
+'
++                    DFP!Z+ OMVS!Z+   OVM!Z+  TME!Z+
+'
+'           Superior Group:+&SUPGROUP
+'            Creation Date:+&CREDAT
+'           Model Data set:!MODEL                                       +
+' Default universal access:'&UACC
+'Terminal universal access:!Z  +
+*
+'^INSTDATA                                                                    ^
+ ^                                                                            ^
+ ^                                                                            ^
+*
+)INIT
+  .CURSOR = NEWGROUP
+  .ZVARS = '(CLACC, CLCON, CLREN, DFP, OMVS, OVM, TME, TERMUACC)'
+  &NEWGROUP = &Z
+  &CLACC = Y
+  &CLCON = Y
+  &CLREN = N
+  &DFP = Y
+  &OMVS = Y
+  &OVM = Y
+  &TME = Y
+  &TERMUACC = TRANS(TRUNC(&NOTERM,1) Y,No N,Yes)
+)REINIT
+  .CURSOR = &ZCURSOR
+  REFRESH(*)
+
+)PROC
+  VER(&NEWGROUP,NONBLANK)
+  VER(&CLACC,NONBLANK,LIST Y,N)
+  VER(&CLCON,NONBLANK,LIST Y,N)
+  VER(&CLREN,NONBLANK,LIST Y,N)
+  VER(&DFP,NONBLANK,LIST Y,N)
+  VER(&OMVS,NONBLANK,LIST Y,N)
+  VER(&OVM,NONBLANK,LIST Y,N)
+  VER(&TME,NONBLANK,LIST Y,N)
+  &TERMUACC = TRUNC(&TERMUACC,1)
+  VER(&TERMUACC,NONBLANK,LIST Y,N)
+
+  IF (&CLCON = 'Y')
+     VER(&OWNER,NB)
+
+  IF (&CLREN = 'Y')
+     VER(&OWNER,NB)
+     VER(&SUPGROUP,NB)
+)END

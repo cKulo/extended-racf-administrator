@@ -1,0 +1,21 @@
+)BODY EXPAND(сс)
+%Tutorial с-с  eXtended RACF Administrator  с-с Tutorial
+%OPTION  ===>_ZCMD                                                             +
+
+%Data set selection list+
+
+ The following topics are presented in sequence, or may be selected by name:
+
+    %AC+    Data set access list
+    %CA+    Data set conditional access list
+    %CD+    Clone data set
+    %LR+    List RACF resource description
+    %LX+    List XRA resource description
+    %DD+    delete data set profile
+
+)PROC
+   &ZUP = XRAHT
+   &ZSEL = TRANS(&ZCMD
+               AC,XRAHDS
+                )
+)END

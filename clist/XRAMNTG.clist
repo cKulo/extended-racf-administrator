@@ -1,0 +1,125 @@
+PROC 0 SSID() TEST LOCATION(ATAUA0_DSNA)                                00010003
+                                                                        00020000
+CONTROL ASIS                                                            00030000
+IF &TEST=TEST THEN CONTROL LIST CONLIST SYMLIST                         00040000
+                                                                        00050000
+NGLOBAL ZERRSM ZERRLM ZERRALRM ZERRHM                                   00060000
+SET ZERRSM =                                                            00070000
+SET ZERRLM =                                                            00080000
+SET ZERRALRM = YES                                                      00090000
+SET ZERRHM = &STR(*)                                                    00100000
+                                                                        00110000
+NGLOBAL ZCURSOR                                                         00120001
+NGLOBAL SSNM RACF                                                       00130001
+NGLOBAL XRACTL XRACTLID                                                 00131001
+                                                                        00140000
+NGLOBAL BB EB                                                           00150000
+SET BB = &STR((                                                         00160000
+SET EB = )                                                              00170000
+                                                                        00200000
+IF &SSID = THEN DO                                                      00292000
+   SELECT (&SYSXSMFID)                                                  00293000
+      WHEN (SY1) DO                                                     00294005
+         SET SSNM = DSNA                                                00295000
+         SET LOCATION = ATAUA0_DSNA                                     00296003
+         SET RACF = &LOCATION..RACF                                     00297000
+         END                                                            00298000
+      WHEN (SY2) DO                                                     00299005
+         SET SSNM = DSNA                                                00300005
+         SET LOCATION = ATAUA0_DSNA                                     00310003
+         SET RACF = &LOCATION..RACF                                     00320000
+         END                                                            00330000
+      WHEN (SY3) DO                                                     00331005
+         SET SSNM = DSNC                                                00332004
+         SET LOCATION = ATAUA0_DSNA                                     00333004
+         SET RACF = &LOCATION..RACF                                     00334004
+         END                                                            00335004
+      END                                                               00340000
+   END                                                                  00350000
+ELSE SET SSNM = &SSID                                                   00360000
+                                                                        00540000
+SYSCALL LMINIT LRECL(254)                                               00550001
+                                                                        00570000
+CONTROL MSG NOLIST                                                      00580000
+SET SYSOUTTRAP=5000                                                     00590002
+EXECSQL 'SELECT GPBD_NAME, +                                            00600000
+                GPBD_INSTALL_DATA +                                     00610000
+           FROM &RACF..GROUP_BD' +                                      00620000
+   SYSTEM(&SSNM) LIMIT(&SYSOUTTRAP) NOHEADER                            00630000
+                                                                        00640000
+SET OUTLINE=&SYSOUTLINE                                                 00650000
+SET OUTTRAP=&SYSOUTTRAP                                                 00660000
+SET SYSOUTTRAP=0                                                        00670000
+CONTROL NOMSG                                                           00680000
+SET SYSDVAL = &STR(&SQLSUBSTR)                                          00690000
+READDVAL C1 C2                                                          00700000
+SET RC = 4                                                              00710000
+DO LINE=1 TO &OUTLINE WHILE &OUTTRAP GT &LINE                           00720000
+   SET SYSDVAL=&STR(&SYSNSUB(2,&&SYSOUTLINE&LINE))                      00730000
+   READDVAL LINETYP                                                     00740000
+   SELECT (&LINETYP)                                                    00750000
+      WHEN (SQLROW) DO                                                  00760000
+         SET GROUP = &SUBSTR(&C1,&NRSTR(&SYSDVAL))                      00770000
+         SET INSTDATA = &SYSXTSTRIP(&SUBSTR(&C2,&NRSTR(&SYSDVAL)))      00780000
+         SET RLINE = &NRSTR(ALG (&GROUP) DATA('&INSTDATA'))             00790000
+         SYSCALL LMPUT RLINE DATA(254)                                  00800001
+         END                                                            00810000
+      OTHERWISE DO                                                      00820000
+         WRITE &SYSDVAL                                                 00830000
+         END                                                            00840000
+      END                                                               00850000
+   END                                                                  00860000
+                                                                        00870000
+SET RC = 0                                                              00880000
+SYSCALL LMEDIT                                                          00890001
+SYSCALL LMFREE                                                          00930001
+                                                                        00940000
+                                                                        00960000
+LMINIT: PROC 0 LRECL(80)                                                00970001
+   CONTROL NOFLUSH NOMSG                                                00980001
+   ISPEXEC VGET (ZSCREEN)                                               00990001
+   SET XRACTL = XRACTL&ZSCREEN                                          01000001
+   ALLOC F(&XRACTL) UNIT(SYSSQ) SP(1 10) TRA REL NEW DEL REUS +         01010001
+         DSORG(PS) RECFM(F B) +                                         01020001
+         LRECL(&LRECL) BLKSIZE(&EVAL(8192/&LRECL*&LRECL)                01030001
+                                                                        01040001
+   ISPEXEC LMINIT DATAID(XRACTLID) DDNAME(&XRACTL) ENQ(EXCLU)           01050001
+   ISPEXEC LMOPEN DATAID(&XRACTLID) OPTION(OUTPUT)                      01060001
+   END                                                                  01070001
+                                                                        01080001
+LMPUT: PROC 1 CMD DATA(72)                                              01090001
+   SYSREF CMD                                                           01100001
+   DO UNTIL (&L = 0)                                                    01110001
+      SET L = &LENGTH(&NRSTR(&CMD))                                     01120001
+      IF &L < &DATA-2 THEN SET E = &L                                   01130001
+                      ELSE SET E = &DATA-2                              01140001
+      SET LINE = &SUBSTR(1:&E,&NRSTR(&CMD))                             01150001
+      IF &L > &E THEN DO                                                01160001
+         SET LINE = &NRSTR(&LINE.+)                                     01170001
+         SET CMD = &SUBSTR(&E+1:&L,&NRSTR(&CMD))                        01180001
+         END                                                            01190001
+      ELSE SET CMD =                                                    01200001
+      SET L = &LENGTH(&NRSTR(&CMD))                                     01210001
+      ISPEXEC LMPUT DATAID(&XRACTLID) +                                 01220001
+                    MODE(INVAR) +                                       01230001
+                    DATALOC(LINE) +                                     01240001
+                    DATALEN(&DATA)                                      01250001
+      END                                                               01260001
+   END                                                                  01270001
+                                                                        01280001
+LMEDIT: PROC 0 PANEL() MACRO()                                          01290001
+   IF &PANEL = &STR() THEN SET PANEL = PANEL(XRAED)                     01300001
+                      ELSE SET PANEL = PANEL(&PANEL)                    01310001
+   IF &MACRO = &STR() THEN SET MACRO =   /*MACRO(XRAIMAC)               01320001
+                      ELSE SET MACRO = MACRO(&MACRO)                    01330001
+   ISPEXEC LMCLOSE DATAID(&XRACTLID)                                    01340001
+   ISPEXEC CONTROL DISPLAY SAVE                                         01350001
+   ISPEXEC EDIT DATAID(&XRACTLID) &PANEL &MACRO                         01360001
+   ISPEXEC CONTROL DISPLAY RESTORE                                      01370001
+   END                                                                  01380001
+                                                                        01390001
+LMFREE: PROC 0                                                          01400001
+   CONTROL NOFLUSH NOMSG                                                01410001
+   ISPEXEC LMFREE DATAID(&XRACTLID)                                     01420001
+   FREE F(&XRACTL)                                                      01430001
+   END                                                                  01440001

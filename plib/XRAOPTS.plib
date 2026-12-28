@@ -1,0 +1,47 @@
+)ATTR
+  % TYPE(text)  INTENS(high) COLOR(white)
+  + TYPE(text)  INTENS(low)  COLOR(turq)
+  _ TYPE(input) INTENS(high) COLOR(red)
+  " TYPE(text)  INTENS(low)  COLOR(blue)
+)BODY EXPAND(сс)
+%с-с  XRA - Defaults  с-с
+%COMMAND ===>_ZCMD
++
+%Change defaults as desired:
++
++
++    Batch execution job statement:
+%    ===>_Z
+%    ===>_Z
+%    ===>_Z
+%    ===>_Z
++
++
++
++    Debugging options:
++
+%    XRATEST ===>_Z
+%    XRATASK ===>_Z
++
++
++Press%ENTER+to save, or%END+to exit
++
+)INIT
+  .ZVARS = '(XRABJ01,XRABJ02,XRABJ03,XRABJ04,XRATEST,XRATASK)'
+  VGET (XRABJ01, XRABJ02, XRABJ03, XRABJ04, XRATEST, XRATASK) PROFILE
+
+  IF (&XRABJ01 = &Z)
+    &XRABJ01 = '//&ZUSER.A JOB (ACCOUNT),PGMRNAME,NOTIFY=&ZUSER,'
+  IF (&XRABJ02 = &Z)
+    &XRABJ02 = '//         MSGCLASS=T'
+  IF (&XRABJ03 = &Z)
+    &XRABJ03 = '//*'
+  IF (&XRABJ04 = &Z)
+    &XRABJ04 = '//*MAIN SYSTEM=SY1'
+
+)PROC
+  IF (.RESP = ENTER)
+     VPUT (XRABJ01, XRABJ02, XRABJ03, XRABJ04) PROFILE
+     VPUT (XRATEST, XRATASK) PROFILE
+
+)END

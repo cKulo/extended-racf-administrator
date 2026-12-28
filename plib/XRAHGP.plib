@@ -1,0 +1,30 @@
+)BODY EXPAND(сс)
+%Tutorial с-с  eXtended RACF Administrator  с-с Tutorial
+%OPTION  ===>_ZCMD                                                             +
+
+%Group selection list+
+
+ The following topics are presented in sequence, or may be selected by name:
+
+    %CG+    Clone group
+    %DA+    Data set selection list
+    %DG+    Delete group
+    %GP+    List subgroups of superior group
+    %GT+    Group tree
+    %IN+    Installation data
+    %LR+    List RACF resource description
+    %LX+    List XRA resource description
+    %RP+    Replace group id
+    %RM+    Remove id from access lists
+    %OW+    Change owner id
+    %US+    User in group
+    %SB+    List subgroups
+    %SP+    List superior group
+    %XR+    Cross reference
+
+)PROC
+   &ZUP = XRAHT
+   &ZSEL = TRANS(&ZCMD
+               CG,XRAHGP
+                )
+)END

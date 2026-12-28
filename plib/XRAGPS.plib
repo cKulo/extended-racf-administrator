@@ -1,0 +1,31 @@
+)ATTR DEFAULT(%+_)
+  * TYPE (text) INTENS(high) COLOR(turq) HILITE(uscore) SKIP(on)
+  " TYPE (output) COLOR(green)
+  ! TYPE (input) INTENS(low) CAPS(on)
+  _ TYPE (input) INTENS(high) CAPS(on)
+)BODY width(&ZSCREENW) expand(//)
+%/-/ XRA   Group details /-/
+%COMMAND ===>_ZCMD                                            %SCROLL ===>_Z   +
++
+%         Group:+&GROUP  +    %Owner:+&OWNER  +
+%Superior Group:+&SUPGROUP
+% Creation Date:+&CREDAT
+%Model Data set:+&MODEL
+% Default universal access:+&UACC
+%Terminal universal access:+&NOTERM
++
++&INSTDATA
+
+
+*
+)MODEL
+"Z
+)INIT
+  .ZVARS = '(ZTDAMT, TBLINE)'
+
+)REINIT
+  REFRESH(*)
+
+)PROC
+
+)END

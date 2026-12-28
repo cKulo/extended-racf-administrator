@@ -1,0 +1,25 @@
+)ATTR DEFAULT(%+_)
+  % TYPE (text) INTENS(high) COLOR(white)
+  + TYPE (text) INTENS(low) COLOR(turq)
+  ץ TYPE (text) INTENS(low) COLOR(yellow)
+)BODY expand(בב)
+%ב-ב  XRA - Reporting and Rebuild Functions  ב-ב
+%OPTION ===>_ZCMD                                                              +
++
++       %1+  - User Installation data
++       %2+  - Group Installation data
++
+)INIT
+  .HELP = XRAH
+  &ZPRIM = YES
+  &ZHTOP = XRAH
+  &ZHINDEX = ''
+  &ZCMD = ''
+)PROC
+  &ZSEL   = TRANS(TRUNC(&ZCMD,'.')
+                1,'USER'
+                2,'GROUP'
+                X,'END'
+              ' ',' '
+                *,'?' )
+)END

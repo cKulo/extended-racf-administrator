@@ -1,0 +1,27 @@
+ISREDIT MACRO
+CONTROL ASIS
+/*                                        */
+/*  IF NO COMMANDS WERE CREATED ISSUE     */
+/*  MESSAGE AND EXIT                      */
+/*                                        */
+ISREDIT (LNUM) = LINENUM .ZLAST
+IF &LNUM = 0 THEN DO
+    SET &ZEDSMSG = &STR(No match found)
+    SET &ZEDLMSG = &STR(No commands were created, try another !?)
+    ISPEXEC SETMSG MSG(ISRZ001)
+    ISREDIT END
+    EXIT
+    END
+
+ISREDIT RESET
+ISREDIT CAPS = OFF
+ISREDIT NULLS ON ALL
+ISREDIT LINE_AFTER 0 = MSGLINE +
+   "     XRALINE  - Execute cursor selected line as single command"
+ISREDIT LINE_AFTER 0 = MSGLINE +
+   "     XRABATCH - Generate JCL for you to submit"
+ISREDIT LINE_AFTER 0 = MSGLINE +
+   "     XRAEXEC  - Execute commands realtime"
+ISREDIT LINE_AFTER 0 = MSGLINE +
+   "   To execute commands enter one of the following:"
+ISREDIT CAPS = ON

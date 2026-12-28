@@ -1,0 +1,47 @@
+)BODY EXPAND(сс)
+%Tutorial с-с  eXtended RACF Administrator  с-с Tutorial
+%OPTION  ===>_ZCMD                                                             +
+
+%User selection list+
+
+ The following topics are presented in sequence, or may be selected by name:
+
+    %CU+    Clone a user id
+    %DA+    Data set selection list
+    %DU+    Delete user id
+    %GP+    Group selection list
+    %IN+    Installation data
+    %LR+    List RACF resource description
+    %LX+    List XRA resource description
+    %NO+    Change notify user id
+    %RB+    Rebuild user id
+    %RP+    Replace user id
+    %RE+    Remove id from group
+    %RM+    Remove id from access lists
+    %OW+    Change owner id
+    %PW+    Reset password
+    %TR+    Transfer user ids
+    %XR+    Cross reference
+
+ Primary commands: USER, INSTDATA, OMVS, CICS, TSO, DFP, OPERPARM
+                   CLEAR, BEBUILD, DELUSER
+)PROC
+   &ZUP = XRAHT
+   &ZSEL = TRANS(&ZCMD
+               CU,XRAHUS
+               DA,XRAHUS
+               DU,XRAHUS
+               GP,XRAHUS
+               IN,XRAHUS
+               LR,XRAHUS
+               LX,XRAHUS
+               NO,XRAHUS
+               RB,XRAHUS
+               RP,XRAHUS
+               RM,XRAHUS
+               OW,XRAHUS
+               PW,XRAHUS
+               TR,XRAHUS
+               XR,XRAHUS
+                )
+)END

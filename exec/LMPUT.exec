@@ -1,0 +1,36 @@
+LMPUT: PROC 1 CMD DATA(72)                                              00130000
+   SYSREF CMD                                                           00140000
+   DO UNTIL (&L = 0)                                                    00150000
+      SET L = &LENGTH(&NRSTR(&CMD))                                     00160000
+      IF &L < &DATA-2 THEN SET E = &L                                   00170000
+                      ELSE SET E = &DATA-2                              00180000
+      SET LINE = &SUBSTR(1:&E,&NRSTR(&CMD))                             00190000
+      IF &L > &E THEN DO                                                00200000
+         SET LINE = &NRSTR(&LINE.+)                                     00210000
+         SET CMD = &SUBSTR(&E+1:&L,&NRSTR(&CMD))                        00220000
+         END                                                            00230000
+      ELSE SET CMD =                                                    00240000
+      SET L = &LENGTH(&NRSTR(&CMD))                                     00250000
+      ISPEXEC LMPUT DATAID(&XRACTLID) +                                 00260000
+                    MODE(INVAR) +                                       00270000
+                    DATALOC(LINE) +                                     00280000
+                    DATALEN(&DATA)                                      00290000
+      END                                                               00300000
+   END                                                                  00310000
+                                                                        00320000
+LMEDIT: PROC 0 PANEL() MACRO()                                          00330000
+   IF &PANEL = &STR() THEN SET PANEL = PANEL(XRAED)                     00340000
+                      ELSE SET PANEL = PANEL(&PANEL)                    00350000
+   IF &MACRO = &STR() THEN SET MACRO =   /*MACRO(XRAIMAC)               00360000
+                      ELSE SET MACRO = MACRO(&MACRO)                    00370000
+   ISPEXEC LMCLOSE DATAID(&XRACTLID)                                    00380000
+   ISPEXEC CONTROL DISPLAY SAVE                                         00390000
+   ISPEXEC EDIT DATAID(&XRACTLID) &PANEL &MACRO                         00400000
+   ISPEXEC CONTROL DISPLAY RESTORE                                      00410000
+   END                                                                  00420000
+                                                                        00430000
+LMFREE: PROC 0                                                          00440000
+   CONTROL NOFLUSH NOMSG                                                00450000
+   ISPEXEC LMFREE DATAID(&XRACTLID)                                     00460000
+   FREE F(&XRACTL)                                                      00470000
+   END                                                                  00480000

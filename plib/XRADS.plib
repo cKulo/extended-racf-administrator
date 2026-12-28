@@ -1,0 +1,33 @@
+)ATTR DEFAULT(%+_)
+  * TYPE (text) INTENS(high) COLOR(turq) HILITE(uscore) SKIP(on)
+  ' TYPE (text) INTENS(high) COLOR(turq) SKIP(on)
+  " TYPE (output) COLOR(green)
+  # TYPE (output) COLOR(green) JUST(RIGHT)
+  _ TYPE (input) INTENS(high) CAPS(on)
+)BODY width(&ZSCREENW) expand(//)
+%/-/ XRA   Data set selection list /-/
+%COMMAND ===>_ZCMD                                         / /%SCROLL ===>_Z   +
++
+%DSN ===>_XDSN                                        +
+'
+'Line commands:%AC, CA, CD, DD, IN, LR, LX, RB
+'                                                      &HL1
+*Command *Data set name                               *&HL2
+)MODEL
+&ML1
+&ML2
+&ML3
+&ML4
+)INIT
+  .HELP = XRAHDS
+  .ZVARS = &NLIST
+  IF (.CURSOR = '')
+     .CURSOR = XDSN
+
+)REINIT
+  REFRESH(*)
+
+)PROC
+  VER (&LCMD,LIST AC, CA, CD, DD, IN, LR, LX, RB, '=')
+
+)END

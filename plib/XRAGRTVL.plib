@@ -1,0 +1,33 @@
+)ATTR DEFAULT(%+_)
+  * TYPE (text) INTENS(high) COLOR(turq) HILITE(uscore) SKIP(on)
+  + TYPE (text) INTENS(high) COLOR(turq) SKIP(on)
+  ^ AREA(DYNAMIC) EXTEND(on) SCROLL(on)
+  < TYPE (dataout) INTENS(high) COLOR(turq) HILITE(uscore) SKIP(on)
+  ץ TYPE (text) INTENS(high) COLOR(turq) SKIP(on)
+  " TYPE (output) COLOR(green)
+  ! TYPE (text) COLOR(green)
+  _ TYPE (input) INTENS(high) CAPS(on)
+)BODY expand(בב)
+%ב-ב XRA   General Resource TVTOC Volume list ב-ב
+%COMMAND ===>_ZCMD
++
++
++
+ץ          File                                              Creation   Disc.
++         *Sequ.*Internal Data Set Name                     *Date      *Prof.
++         "Z    "Z                                          "Z         +"Z +
++
++         *Volumes
+!          ^VOLUMES                                                         / /^
+           ^                                                                / /^
+           ^                                                                / /^
+           ^                                                                / /^
+           ^                                                                / /^
+           ^                                                                / /^
++
+)INIT
+  .ZVARS = '(SEQ, RACFDSN, CREDATE, DISCRETE)'
+  &P = '<Prof. <Volumes'
+)REINIT
+  REFRESH(*)
+)END

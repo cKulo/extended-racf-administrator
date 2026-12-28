@@ -1,0 +1,87 @@
+)ATTR DEFAULT(%+_)
+  * TYPE (text) INTENS(high) COLOR(turq) HILITE(uscore) SKIP(on)
+  + TYPE (text) INTENS(low) COLOR(turq) SKIP(on)
+  ' TYPE (text) INTENS(low) COLOR(green) SKIP(on)
+  " TYPE (output) COLOR(green)
+  _ TYPE (input) INTENS(high) CAPS(on)
+  ! TYPE (input) INTENS(high) CAPS(on) HILITE(uscore)
+)BODY expand(сс)
+%с-с XRA   Change NOTIFY User Id с-с
+%COMMAND ===>_ZCMD
++
++
++             Old NOTIFY      New NOTIFY
++             User            User
++  User 1     !OLDID1  +      !NEWID1  +
++  User 2     !OLDID2  +      !NEWID2  +
++  User 3     !OLDID3  +      !NEWID3  +
++  User 4     !OLDID4  +      !NEWID4  +
++  User 5     !OLDID5  +      !NEWID5  +
++  User 6     !OLDID6  +      !NEWID6  +
++  User 7     !OLDID7  +      !NEWID7  +
++  User 8     !OLDID8  +      !NEWID8  +
++  User 9     !OLDID9  +      !NEWID9  +
++
+)INIT
+  .CURSOR = OLDID1
+  &OLDID1 = &ID
+  &NEWID1 = &Z
+  &OLDID2 = &Z
+  &NEWID2 = &Z
+  &OLDID3 = &Z
+  &NEWID3 = &Z
+  &OLDID4 = &Z
+  &NEWID4 = &Z
+  &OLDID5 = &Z
+  &NEWID5 = &Z
+  &OLDID6 = &Z
+  &NEWID6 = &Z
+  &OLDID7 = &Z
+  &NEWID7 = &Z
+  &OLDID8 = &Z
+  &NEWID8 = &Z
+  &OLDID9 = &Z
+  &NEWID9 = &Z
+)REINIT
+  .CURSOR = &ZCURSOR
+  REFRESH(*)
+
+)PROC
+  VER (&OLDID1, NAME)
+  IF (&OLDID1 ^= &Z)
+     VER (&NEWID1, NAME)
+  VER (&OLDID2, NAME)
+  IF (&OLDID2 ^= &Z)
+     VER (&NEWID2, NAME)
+  VER (&OLDID3, NAME)
+  IF (&OLDID3 ^= &Z)
+     VER (&NEWID3, NAME)
+  VER (&OLDID4, NAME)
+  IF (&OLDID4 ^= &Z)
+     VER (&NEWID4, NAME)
+  VER (&OLDID5, NAME)
+  IF (&OLDID5 ^= &Z)
+     VER (&NEWID5, NAME)
+  VER (&OLDID6, NAME)
+  IF (&OLDID6 ^= &Z)
+     VER (&NEWID6, NAME)
+  VER (&OLDID7, NAME)
+  IF (&OLDID7 ^= &Z)
+     VER (&NEWID7, NAME)
+  VER (&OLDID8, NAME)
+  IF (&OLDID8 ^= &Z)
+     VER (&NEWID8, NAME)
+  VER (&OLDID9, NAME)
+  IF (&OLDID9 ^= &Z)
+     VER (&NEWID9, NAME)
+  IF (&OLDID1 = ' ')
+   IF (&OLDID2 = ' ')
+     IF (&OLDID3 = ' ')
+       IF (&OLDID4 = ' ')
+         IF (&OLDID5 = ' ')
+           IF (&OLDID6 = ' ')
+             IF (&OLDID7 = ' ')
+               IF (&OLDID8 = ' ')
+                 IF (&OLDID9 = ' ')
+                   VER (&OLDID1, NB, NAME)
+)END

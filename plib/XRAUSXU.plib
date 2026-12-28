@@ -1,0 +1,34 @@
+)ATTR DEFAULT(%+_)
+  * TYPE (text) INTENS(high) COLOR(turq) HILITE(uscore) SKIP(on)
+  ' TYPE (text) INTENS(low) COLOR(turq) SKIP(on)
+  " TYPE (output) COLOR(green)
+  ! TYPE (input) INTENS(high) CAPS(on) HILITE(uscore)
+  _ TYPE (input) INTENS(high) CAPS(on)
+)BODY width(&ZSCREENW) expand(//)
+%/-/ XRA   Transfer User to Group /-/
+%COMMAND ===>_ZCMD
+'
+'             New         Model
+'  User       Group       Group
+' "USER   +  !GROUP   +  !MODELID +
+'
+'                 Owner: !OWNER   +
+'        Superior Group: !SUPGROUP+
+'
+*
+!INSTDATA
+
+
+*
+)INIT
+  .CURSOR = GROUP
+  &GROUP = &USER
+)REINIT
+  .CURSOR = &ZCURSOR
+  REFRESH(*)
+)PROC
+  VER(&GROUP,NONBLANK)
+  IF (&MODELID = '')
+     VER(&OWNER,NONBLANK)
+     VER(&SUPGROUP,NONBLANK)
+)END

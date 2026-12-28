@@ -1,0 +1,35 @@
+)ATTR DEFAULT(%+_)
+  * TYPE (text) INTENS(high) COLOR(turq) HILITE(uscore) SKIP(on)
+  ' TYPE (text) INTENS(high) COLOR(turq) SKIP(on)
+  " TYPE (output) COLOR(green)
+  ! TYPE (input) INTENS(low) CAPS(on)
+  _ TYPE (input) INTENS(high) CAPS(on)
+)BODY width(&ZSCREENW) expand(//)
+%/-/ XRA   Group selection list /-/
+%COMMAND ===>_ZCMD                                         / /%SCROLL ===>_Z   +
+'
+%Group ===>_XGP     +
+'
+'Line commands:%&LC
+
+'                     &HL1
+*Command +*Group    +*&HL2
+)MODEL
+&ML1
+&ML2
+&ML3
+&ML4
+)INIT
+  .HELP = XRAHGP
+  .ZVARS = &NLIST
+  IF (.CURSOR = '')
+     .CURSOR = XGP
+  &LC = 'CG, DA, DG, GP, GT, IN, LR, LX, OW, RB, RM, RP, SB, SP, US, XR, XU, ='
+
+)REINIT
+  REFRESH(*)
+
+)PROC
+  VER (&LCMD,LIST CG,DA,DG,GP,GT,IN,LR,LX,OW,RB,RM,RP,SB,SP,US,XR,XU '=')
+
+)END

@@ -1,0 +1,30 @@
+)ATTR DEFAULT(%+_)
+  * TYPE (text) INTENS(high) COLOR(turq) HILITE(uscore) SKIP(on)
+  ' TYPE (text) COLOR(turq)
+  " TYPE (output) COLOR(green)
+  ! TYPE (input) INTENS(low) CAPS(on)
+  _ TYPE (input) INTENS(high) CAPS(on)
+)BODY width(&ZSCREENW) expand(//)
+%/-/ XRA   &TITLE /-/
+%COMMAND ===>_ZCMD                                         / /%SCROLL ===>_Z   +
+'
+'List of Userid in Group: "GROUP
+'
+'Line commands:%IN, LR, LX, RE, RS, RV, XR
+
+*Command *Userid  +*Authority+*User Name           +*Status     +*&I        / /+
+)MODEL
+_Z       "USER    +  "AUTH   +"USERNAME            +"REVOKE     +"Z         / /+
+)INIT
+  .ZVARS = '(ZTDAMT, LCMD, INSTDATA)'
+  IF (&TITLE = &Z)
+     &TITLE = 'User in Group'
+  &I = 'Installation Data'
+
+)REINIT
+  REFRESH(*)
+
+)PROC
+  VER (&LCMD,LIST IN,LR,LX,RE,RS,RV,XR,'=')
+
+)END

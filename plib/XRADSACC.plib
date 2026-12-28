@@ -1,0 +1,30 @@
+)ATTR DEFAULT(%+_)
+  * TYPE (text) INTENS(high) COLOR(turq) HILITE(uscore) SKIP(on)
+  ' TYPE (text) INTENS(high) COLOR(turq) SKIP(on)
+  " TYPE (output) COLOR(green)
+  ! TYPE (input) INTENS(low) CAPS(on)
+  _ TYPE (input) INTENS(high) CAPS(on)
+)BODY width(&ZSCREENW) expand(//)
+%/-/ XRA   Data set access list /-/
+%COMMAND ===>_ZCMD                                         / /%SCROLL ===>_Z   +
+'
+'Dataset:"DSN                                        '  Type:"DSTYPE
+' Volser:"VOL   +                           Universal Access:"UAC
+'
+'Line commands:%LR, LX, RA, US, XR
+
+*Command *ID      +*Type    +*Access  +*User Name           +*&I
+)MODEL
+_Z       "Z       +"Z       +"Z       +"Z                   +"Z
+)INIT
+  .ZVARS = '(ZTDAMT, LCMD, ID, TYPE, ACCESS, PGMRNAME, INSTDATA)'
+  &DSTYPE = TRANS(&GEN Y,GENERIC N,DISCRETE)
+  &I = 'Installation Data'
+
+)REINIT
+  REFRESH(*)
+
+)PROC
+  VER (&LCMD,LIST  LR, LX, RA, US, XR '=')
+
+)END

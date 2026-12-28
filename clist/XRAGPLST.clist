@@ -1,0 +1,123 @@
+PROC 0 GROUP(SYS1) SSID() TEST LOCATION(ATAUA0_DSNA)                    00010005
+                                                                        00020000
+CONTROL ASIS                                                            00030000
+IF &TEST=TEST THEN CONTROL LIST CONLIST SYMLIST                         00040000
+                                                                        00050000
+NGLOBAL ZERRSM ZERRLM ZERRALRM ZERRHM                                   00060000
+SET ZERRSM =                                                            00070000
+SET ZERRLM =                                                            00080000
+SET ZERRALRM = YES                                                      00090000
+SET ZERRHM = &STR(*)                                                    00100000
+                                                                        00110000
+NGLOBAL SSNM RACF                                                       00120000
+NGLOBAL BL EM                                                           00130003
+SET BL = &STR(                                                  )       00130103
+SET EM = &STR(!  !  !  !  !  !  !  !  !  !  !  !  !  !  !  !  ! )       00131003
+                                                                        00140000
+IF &SSID = THEN DO                                                      00310000
+   SELECT (&SYSXSMFID)                                                  00320000
+      WHEN (SY1) DO                                                     00330007
+         SET SSNM = DSNA                                                00340000
+         SET LOCATION = ATAUA0_DSNA                                     00350005
+         SET RACF = &LOCATION..RACF                                     00360000
+         END                                                            00370000
+      WHEN (SY2) DO                                                     00380007
+         SET SSNM = DSNA                                                00390007
+         SET LOCATION = ATAUA0_DSNA                                     00400005
+         SET RACF = &LOCATION..RACF                                     00410000
+         END                                                            00420000
+      WHEN (SY3) DO                                                     00421007
+         SET SSNM = DSNC                                                00422006
+         SET LOCATION = ATAUA0_DSNA                                     00423006
+         SET RACF = &LOCATION..RACF                                     00424006
+         END                                                            00425006
+      END                                                               00430000
+   END                                                                  00440000
+ELSE SET SSNM = &SSID                                                   00450000
+                                                                        11590000
+                                                                        22830000
+   CONTROL MSG NOLIST                                                   23020000
+   SET SYSOUTTRAP=10                                                    23030000
+   EXECSQL 'SELECT GPBD_NAME, +                                         23040000
+                   GPBD_SUPGRP_ID, +                                    23042000
+                   GPBD_OWNER_ID, +                                     23043000
+                   GPBD_INSTALL_DATA +                                  23044000
+              FROM &RACF..GROUP_BD +                                    23045000
+             WHERE GPBD_NAME = ''&GROUP''' +                            23046002
+      SYSTEM(&SSNM) LIMIT(&SYSOUTTRAP) NOHEADER                         23048000
+                                                                        23050000
+   SET OUTLINE=&SYSOUTLINE                                              23060000
+   SET OUTTRAP=&SYSOUTTRAP                                              23070000
+   SET SYSOUTTRAP=0                                                     23080000
+   CONTROL NOMSG                                                        23090000
+   SET SYSDVAL = &STR(&SQLSUBSTR)                                       23100000
+   READDVAL C1 C2 C3 C4                                                 23110000
+   SET RC = 4                                                           23120000
+   DO LINE=1 TO &OUTLINE WHILE &OUTTRAP GT &LINE                        23130000
+      SET SYSDVAL=&STR(&SYSNSUB(2,&&SYSOUTLINE&LINE))                   23140000
+      READDVAL LINETYP                                                  23150000
+      SELECT (&LINETYP)                                                 23160000
+         WHEN (SQLROW) DO                                               23170000
+            SET GROUP = &SUBSTR(&C1,&NRSTR(&SYSDVAL))                   23180000
+            SET SUPGROUP = &SUBSTR(&C2,&NRSTR(&SYSDVAL))                23190000
+            SET OWNER = &SUBSTR(&C3,&NRSTR(&SYSDVAL))                   23200000
+            SET INSTDATA = &SUBSTR(&C4,&NRSTR(&SYSDVAL))                23210000
+            SET RCMD = &SUBSTR(1:50,&GROUP.&BL)                         23210103
+            SET RCMD = &STR( 1   &RCMD      &NRSTR(&INSTDATA))          23210204
+            SET L = &LENGTH(&NRSTR(&RCMD))                              23210303
+            IF &L > 130 THEN SET L = 130                                23210403
+            WRITE &SUBSTR(1:&L,&NRSTR(&RCMD))                           23210503
+            SYSCALL SUBGRPS &GROUP 2                                    23220001
+            END                                                         23300000
+         OTHERWISE DO                                                   23310000
+            WRITE &SYSDVAL                                              23320000
+            END                                                         23340000
+         END                                                            23350000
+      END                                                               23360000
+                                                                        23410000
+                                                                        23420000
+SUBGRPS: PROC 2 SUPGROUP LV                                             23430000
+                                                                        23440000
+   CONTROL MSG NOLIST                                                   23450000
+   SET SYSOUTTRAP=50                                                    23460000
+   EXECSQL 'SELECT GPSGRP_NAME, +                                       23470000
+                   GPSGRP_SUBGRP_ID, +                                  23480000
+                   GPBD_INSTALL_DATA +                                  23481000
+              FROM &RACF..GROUP_BD, +                                   23482000
+                   &RACF..GROUP_SUBGROUPS +                             23490000
+             WHERE GPBD_NAME = GPSGRP_SUBGRP_ID +                       23500000
+               AND GPSGRP_NAME = ''&STR(&SUPGROUP)'' +                  23500102
+             ORDER BY 2' +                                              23500202
+      SYSTEM(&SSNM) LIMIT(&SYSOUTTRAP) NOHEADER                         23501000
+   SET OUTLINE=&SYSOUTLINE                                              23520000
+   SET OUTTRAP=&SYSOUTTRAP                                              23530000
+   SET SYSOUTTRAP=0                                                     23540000
+   CONTROL NOMSG                                                        23550000
+   SET SYSDVAL = &STR(&SQLSUBSTR)                                       23551000
+   READDVAL C1 C2 C3                                                    23552000
+   SET RC = 4                                                           23560000
+   DO LINE=1 TO &OUTLINE WHILE &OUTTRAP GT &LINE                        23570000
+      SET SYSDVAL=&STR(&SYSNSUB(2,&&SYSOUTLINE&LINE))                   23580000
+      READDVAL LINETYP                                                  23590000
+      SELECT (&LINETYP)                                                 23600000
+         WHEN (SQLROW) DO                                               23610000
+            SET GROUP = &SUBSTR(&C1,&NRSTR(&SYSDVAL))                   23610100
+            SET SUBGROUP = &SUBSTR(&C2,&NRSTR(&SYSDVAL))                23610200
+            SET INSTDATA = &SUBSTR(&C3,&NRSTR(&SYSDVAL))                23610300
+            SET RCMD = &SUBSTR(1:(&LV-1)*3,&EM)&STR(&SUBGROUP)          23610403
+            SET RCMD = &SUBSTR(1:50,&RCMD.&BL)                          23610503
+            SET RCMD = &STR( &LV   &RCMD      &NRSTR(&INSTDATA))        23610604
+            SET L = &LENGTH(&NRSTR(&RCMD))                              23610703
+            IF &L > 130 THEN SET L = 130                                23610803
+            WRITE &SUBSTR(1:&L,&NRSTR(&RCMD))                           23610903
+            SYSCALL SUBGRPS &SUBGROUP &EVAL(&LV+1)                      23612000
+            SET RC = 0                                                  23620000
+            END                                                         23630000
+         OTHERWISE DO                                                   23640000
+            WRITE &SYSDVAL                                              23650000
+            SET RC = 12                                                 23660000
+            END                                                         23670000
+         END                                                            23680000
+      END                                                               23690000
+   RETURN CODE(&RC)                                                     23700000
+   END /* SUBGRPS                                                       23710000

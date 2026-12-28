@@ -1,0 +1,19 @@
+/* Rexx */                                                              00001000
+                                                                        00001100
+Parse arg lrecl .                                                       00001200
+If lrecl = '' Then lrecl = 80                                           00020100
+                                                                        00020300
+Address 'ISPEXEC'                                                       00020400
+x = MSG('on')                                                           00021000
+"VGET (ZSCREEN)"                                                        00030000
+XRACTL = "XRACTL"ZSCREEN                                                00040000
+Address 'TSO',                                                          00041000
+"ALLOC F("XRACTL") UNIT(SYSSQ) SP(1 10) TRA REL NEW DEL REUS",          00050000
+      "DSORG(PS) RECFM(F B)",                                           00060000
+      "LRECL("lrecl") BLKSIZE("8192/lrecl*lrecl")"                      00070000
+                                                                        00080000
+"LMINIT DATAID(XRACTLID) DDNAME("XRACTL") ENQ(EXCLU)"                   00090000
+"LMOPEN DATAID("XRACTLID") OPTION(OUTPUT)"                              00100000
+                                                                        00110000
+Return XRACTL XRACTLID                                                  00111000
+                                                                        00120000

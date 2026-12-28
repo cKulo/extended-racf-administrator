@@ -1,0 +1,32 @@
+)ATTR DEFAULT(%+_)
+  * TYPE (text) INTENS(high) COLOR(turq) HILITE(uscore) SKIP(on)
+  ' TYPE (text) INTENS(high) COLOR(turq) SKIP(on)
+  " TYPE (output) COLOR(green)
+  ! TYPE (input) INTENS(low) CAPS(on)
+  _ TYPE (input) INTENS(high) CAPS(on)
+)BODY width(&ZSCREENW) expand(//)
+%/-/ XRA   User connected groups /-/
+%COMMAND ===>_ZCMD                                         / /%SCROLL ===>_Z   +
+'
+'List of Groups connected to"USER
+'
+'Line commands:%LR, LX, RE, RS, RV, XR
+
+'                                                     GRP
+*Command *Group    Owner    UACC   ADSP SPEC OPER REV ACC AUDIT REVdate   AUTH
+)MODEL
+_Z       "Z       "Z       "Z      "Z   "Z   "Z   "Z  "Z "Z    "Z        "Z    +
+)INIT
+  .HELP = XRAHGP
+  .ZVARS = '(ZTDAMT, LCMD, GROUP, OWNER, UACC, ADSP, SPECIAL, OPER, +
+             REVOKE, GRPACC, AUDIT, REVDATE, AUTH)'
+  IF (.CURSOR = '')
+     .CURSOR = ZCMD
+
+)REINIT
+  REFRESH(*)
+
+)PROC
+  VER (&LCMD,LIST LR,LX,RE,RS,RV,XR,'=')
+
+)END

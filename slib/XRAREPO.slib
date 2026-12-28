@@ -1,0 +1,15 @@
+&XRABJ01
+&XRABJ02
+&XRABJ03
+&XRABJ04
+//******************************************************************
+//*       FIND OBSOLETE USER/GROUPS IN RACF DATA BASE              *
+//******************************************************************
+//OBSOLETE EXEC PGM=IKJEFT01,DYNAMNBR=20
+//SYSPROC  DD DSN=XRA.LIB.CLIST,DISP=SHR
+//OBSOLETE DD SYSOUT=*
+//SYSTSPRT DD SYSOUT=*
+//SYSTSIN  DD *
+  %XRAOBS
+/*
+//

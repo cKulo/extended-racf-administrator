@@ -1,0 +1,22 @@
+)ATTR DEFAULT(%+_)
+  % TYPE (text) INTENS(high) COLOR(white)
+  + TYPE (text) INTENS(low) COLOR(turq)
+  ץ TYPE (text) INTENS(low) COLOR(yellow)
+)BODY expand(בב)
+%ב-ב  XRA - Reporting Functions  ב-ב
+%OPTION ===>_ZCMD                                                              +
++
++
++       %O+  - Obsolete report
++
+)INIT
+  .HELP = XRAH
+  &ZHTOP = XRAH
+  &ZHINDEX = ''
+)PROC
+  &ZSEL   = TRANS(TRUNC(&ZCMD,'.')
+                O,'CMD(%XRAREPO)'
+                X,'END'
+              ' ',' '
+                *,'?' )
+)END

@@ -1,0 +1,32 @@
+PROC 0                                                                  00010000
+                                                                        00050000
+SET SYSLIST = OFF                                                       00060001
+SET SYSMSG = ON                                                         00061001
+SET SYSOUTTRAP=500                                                      00070001
+SETROPTS LIST                                                           00080001
+SET OUTLINE=&SYSOUTLINE                                                 00090001
+SET OUTTRAP=&SYSOUTTRAP                                                 00100001
+SET SYSOUTTRAP=0                                                        00110001
+CONTROL NOMSG NOLIST                                                    00120001
+                                                                        00130001
+ISPEXEC VGET ZTEMPN SHARED                                              00140001
+ISPEXEC LMINIT DATAID(CMDID) DDNAME(&ZTEMPN) ENQ(EXCLU)                 00150001
+ISPEXEC LMOPEN DATAID(&CMDID) OPTION(OUTPUT) LRECL(LRECL)               00170001
+                                                                        00180001
+DO LINE = 1 TO &OUTLINE WHILE &OUTTRAP > &LINE                          00190001
+   SET LDATA = &STR(&SYSNSUB(2,&&SYSOUTLINE&LINE))                      00200001
+   ISPEXEC LMPUT DATAID(&CMDID) +                                       00210001
+                 MODE(INVAR) +                                          00220001
+                 DATALOC(LDATA) +                                       00230001
+                 DATALEN(&LRECL)                                        00240001
+   END                                                                  00250001
+ISPEXEC LMCLOSE DATAID(&CMDID)                                          00260001
+IF &OUTLINE = 0 THEN DO                                                 00270001
+   SET ZERRSM = &STR(No command output)                                 00280001
+   SET ZERRLM = &STR(No command output produced)                        00290001
+   ISPEXEC SETMSG MSG(XRA000)                                           00300001
+   END                                                                  00310001
+ELSE DO                                                                 00320001
+   ISPEXEC BROWSE DATAID(&CMDID) PANEL(XRABR)                           00340001
+   END                                                                  00350001
+ISPEXEC LMFREE DATAID(&CMDID)                                           00360001

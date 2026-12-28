@@ -1,0 +1,22 @@
+/* Rexx */                                                              00001000
+                                                                        00002000
+   say 'SQLCODE='SQLCODE                                                00020000
+   say 'SQLERRM='SQLERRM                                                00030000
+   say 'SQLERRP='SQLERRP                                                00040000
+   say 'SQLERRD='SQLERRD.1',',                                          00050000
+                 SQLERRD.2',',                                          00060000
+                 SQLERRD.3',',                                          00070000
+                 SQLERRD.4',',                                          00080000
+                 SQLERRD.5',',                                          00090000
+                 SQLERRD.6                                              00100000
+   say 'SQLWARN='SQLWARN.1',',                                          00110000
+                 SQLWARN.2',',                                          00120000
+                 SQLWARN.3',',                                          00130000
+                 SQLWARN.4',',                                          00140000
+                 SQLWARN.5',',                                          00150000
+                 SQLWARN.6',',                                          00160000
+                 SQLWARN.7',',                                          00170000
+                 SQLWARN.8',',                                          00180000
+                 SQLWARN.9',',                                          00190000
+                 SQLWARN.10                                             00200000
+   say 'SQLSTATE='SQLSTATE                                              00210000

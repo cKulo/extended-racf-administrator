@@ -1,0 +1,37 @@
+)ATTR DEFAULT(%+_)
+  * TYPE (text) INTENS(high) COLOR(turq) HILITE(uscore) SKIP(on)
+  ' TYPE (text) INTENS(low) COLOR(turq) SKIP(on)
+  " TYPE (output) COLOR(green)
+  ! TYPE (input) INTENS(high) CAPS(on) HILITE(uscore)
+  _ TYPE (input) INTENS(high) CAPS(on)
+)BODY width(&ZSCREENW) expand(//)
+%/-/ XRA   Transfer Group to User /-/
+%COMMAND ===>_ZCMD
+'
+'             New         Model       Replacement
+'  Group      User        User        Group
+' "GROUP   + !USER    +  !MODELID +  !REPLID  +
+'
+'                 Owner: !OWNER   +
+'             User Name: !NAME                +
+'         Default Group: !DFLTGRP +
+'
+*
+!INSTDATA
+
+
+*
+)INIT
+  .CURSOR = USER
+  &USER = &GROUP
+)REINIT
+  .CURSOR = &ZCURSOR
+  REFRESH(*)
+)PROC
+  VER(&USER,NONBLANK)
+  IF (&MODELID = '')
+     VER(&OWNER,NONBLANK)
+     VER(&NAME,NONBLANK)
+     VER(&DFLTGRP,NONBLANK)
+  VER(&REPLID,NONBLANK)
+)END

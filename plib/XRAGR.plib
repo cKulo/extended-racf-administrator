@@ -1,0 +1,35 @@
+)ATTR DEFAULT(%+_)
+  * TYPE (text) INTENS(high) COLOR(turq) HILITE(uscore) SKIP(on)
+  ' TYPE (text) INTENS(high) COLOR(turq) SKIP(on)
+  " TYPE (output) COLOR(green)
+  # TYPE (output) COLOR(green) JUST(RIGHT)
+  ! TYPE (input) INTENS(low) CAPS(on)
+  _ TYPE (input) INTENS(high) CAPS(on)
+)BODY width(&ZSCREENW) expand(//)
+%/-/ XRA   General Resource selection list /-/
+%COMMAND ===>_ZCMD                                         / /%SCROLL ===>_Z   +
++
+%Class   ===>_XCLASS  +
+%Profile ===>_XNAME                                                         / /+
++
+'Line commands:%AC, CA, CR, DR, LR, LX, RB, TV, LV
++                   &HL1
+*Command *Class    *&HL2
+)MODEL
+&ML1
+&ML2
+&ML3
+&ML4
+)INIT
+  .HELP = XRAHGR
+  .ZVARS = &NLIST
+  IF (.CURSOR = '')
+     .CURSOR = XCLASS
+
+)REINIT
+  REFRESH(*)
+
+)PROC
+  VER (&LCMD,LIST AC, CA, CR, DR, LR, LX, RB, TV, LV, '=')
+
+)END

@@ -1,0 +1,613 @@
+PROC 0 TEST                                                             00010000
+                                                                        00020000
+CONTROL ASIS                                                            00030000
+IF &TEST=TEST THEN CONTROL LIST CONLIST SYMLIST                         00040000
+NGLOBAL SSNM LINES RACF OBSOLETE RDBDATE RDBTIME                        00060008
+                                                                        00080000
+IF &SSID = THEN DO                                                      00150000
+   SELECT (&SYSXSMFID)                                                  00160000
+      WHEN (SY1) DO                                                     00170016
+         SET SSNM = DSNA                                                00171000
+         SET LOCATION = ATAUA0_DSNA                                     00171111
+         SET RACF = &LOCATION..RACF                                     00171200
+         END                                                            00172000
+      WHEN (SY2) DO                                                     00180016
+         SET SSNM = DSNA                                                00181016
+         SET LOCATION = ATAUA0_DSNA                                     00181211
+         SET RACF = &LOCATION..RACF                                     00181300
+         END                                                            00182000
+      WHEN (SY3) DO                                                     00183016
+         SET SSNM = DSNC                                                00184012
+         SET LOCATION = ATAUA0_DSNA                                     00185012
+         SET RACF = &LOCATION..RACF                                     00186012
+         END                                                            00187012
+      END                                                               00190000
+   END                                                                  00200000
+ELSE SET SSNM = &SSID                                                   00210000
+                                                                        00220000
+SYSCALL TIMESTAMP                                                       00220108
+                                                                        00221008
+OPENFILE OBSOLETE OUTPUT                                                00230000
+SET OBSOLETE = &STR(/*------------------------------                    00231007
+----------------------------------------------*/)                       00231107
+PUTFILE OBSOLETE                                                        00232000
+SET OBSOLETE = &STR(/* eXtended RACF Administrator -                    00232107
+          OBSOLETE Command Output             */)                       00232207
+PUTFILE OBSOLETE                                                        00232307
+SET OBSOLETE = &STR(/* Run Date = )&STR(&SYSSDATE)&STR(         -       00233008
+          Extract Date = &RDBDATE           */)                         00234008
+PUTFILE OBSOLETE                                                        00235005
+SET OBSOLETE = &STR(/*     Time = )&STR(&SYSTIME)&STR(         -        00236008
+                  Time = &RDBTIME             */)                       00237008
+PUTFILE OBSOLETE                                                        00238005
+SET OBSOLETE = &STR(/*------------------------------                    00239007
+----------------------------------------------*/)                       00239107
+PUTFILE OBSOLETE                                                        00239207
+                                                                        00240008
+SYSCALL USOWNOBS                                                        02590200
+SYSCALL GPOWNOBS                                                        02590400
+SYSCALL DSOWNOBS                                                        02590500
+SYSCALL DSNOTOBS                                                        02590600
+SYSCALL DSACCOBS                                                        02590701
+SYSCALL DSCACCOBS                                                       02590801
+SYSCALL GROWNOBS                                                        02591000
+SYSCALL GRNOTOBS                                                        02591100
+SYSCALL GRACCOBS                                                        02591201
+SYSCALL GRCACCOBS                                                       02591301
+                                                                        02592000
+CLOSFILE OBSOLETE                                                       02660000
+                                                                        02670000
+USOWNOBS: PROC 0                                                        22140000
+                                                                        22150000
+   CONTROL MSG NOLIST                                                   22160000
+   SET SYSOUTTRAP=5000                                                  22170000
+   EXECSQL  'SELECT USBD_NAME, +                                        22180000
+                    USBD_OWNER_ID +                                     22180200
+               FROM &RACF..USER_BD +                                    22180300
+              WHERE USBD_OWNER_ID NOT IN +                              22180400
+                    (SELECT AUTHID_NAME FROM &RACF..AUTH_IDS)' +        22180500
+      SYSTEM(&SSNM) NOHEADER LIMIT(&SYSOUTTRAP)                         22280000
+   SET OUTLINE=&SYSOUTLINE                                              22290000
+   SET OUTTRAP=&SYSOUTTRAP                                              22300000
+   SET SYSOUTTRAP=0                                                     22310000
+   CONTROL NOMSG                                                        22320000
+   SET SYSDVAL = &STR(&SQLSUBSTR)                                       22330000
+   READDVAL A1 A3                                                       22340000
+   SET RC = 4                                                           22350000
+   DO LINE=1 TO &OUTLINE WHILE &OUTTRAP GT &LINE                        22360000
+      SET SYSDVAL=&STR(&SYSNSUB(2,&&SYSOUTLINE&LINE))                   22370000
+      READDVAL LINETYP                                                  22380000
+      SELECT (&LINETYP)                                                 22390000
+         WHEN (SQLROW) DO                                               22400000
+            SET USER = &SUBSTR(&A1,&NRSTR(&SYSDVAL))                    22410000
+            SET OWNER = &SUBSTR(&A3,&NRSTR(&SYSDVAL))                   22420000
+                                                                        22450000
+            SET OWNER = &OWNER                                          22470000
+            SET RCMD = &STR(ALU &USER OWNER(&OWNER??))                  22590000
+            SYSCALL PUTFILE RCMD                                        22610000
+            END                                                         22621000
+         OTHERWISE DO                                                   22630000
+            WRITE &SYSDVAL                                              22640000
+            SET RC = 12                                                 22650000
+            END                                                         22660000
+         END                                                            22670000
+      END                                                               22680000
+   END                                                                  22690000
+                                                                        22700000
+                                                                        22710000
+GPOWNOBS: PROC 0                                                        22710100
+                                                                        22710200
+   CONTROL MSG NOLIST                                                   22710300
+   SET SYSOUTTRAP=5000                                                  22710400
+   EXECSQL  'SELECT GPBD_NAME, +                                        22710500
+                    GPBD_OWNER_ID +                                     22710600
+               FROM &RACF..GROUP_BD +                                   22710700
+              WHERE GPBD_OWNER_ID NOT IN +                              22710800
+                    (SELECT AUTHID_NAME FROM &RACF..AUTH_IDS)' +        22710900
+      SYSTEM(&SSNM) NOHEADER LIMIT(&SYSOUTTRAP)                         22711000
+   SET OUTLINE=&SYSOUTLINE                                              22711100
+   SET OUTTRAP=&SYSOUTTRAP                                              22711200
+   SET SYSOUTTRAP=0                                                     22711300
+   CONTROL NOMSG                                                        22711400
+   SET SYSDVAL = &STR(&SQLSUBSTR)                                       22711500
+   READDVAL A1 A4                                                       22711600
+   SET RC = 4                                                           22711700
+   DO LINE=1 TO &OUTLINE WHILE &OUTTRAP GT &LINE                        22711800
+      SET SYSDVAL=&STR(&SYSNSUB(2,&&SYSOUTLINE&LINE))                   22711900
+      READDVAL LINETYP                                                  22712000
+      SELECT (&LINETYP)                                                 22712100
+         WHEN (SQLROW) DO                                               22712200
+            SET GROUP = &SUBSTR(&A1,&NRSTR(&SYSDVAL))                   22712300
+            SET OWNER = &SUBSTR(&A4,&NRSTR(&SYSDVAL))                   22712400
+                                                                        22712500
+            SET OWNER = &OWNER                                          22712600
+            SET RCMD = &STR(ALG &GROUP OWNER(&OWNER??))                 22712700
+            SYSCALL PUTFILE RCMD                                        22712800
+            END                                                         22712900
+         OTHERWISE DO                                                   22713000
+            WRITE &SYSDVAL                                              22713100
+            SET RC = 12                                                 22713200
+            END                                                         22713300
+         END                                                            22713400
+      END                                                               22713500
+   END                                                                  22713600
+                                                                        22713700
+                                                                        22713800
+DSOWNOBS: PROC 0                                                        22713900
+                                                                        22714000
+   CONTROL MSG NOLIST                                                   22714100
+   SET SYSOUTTRAP=5000                                                  22714200
+   EXECSQL  'SELECT DSBD_NAME, +                                        22715000
+                    DSBD_VOL, +                                         22716000
+                    DSBD_GENERIC, +                                     22718000
+                    DSBD_OWNER_ID +                                     22718100
+               FROM &RACF..DS_BD  +                                     22719000
+              WHERE DSBD_OWNER_ID NOT IN +                              22719200
+                    (SELECT AUTHID_NAME FROM &RACF..AUTH_IDS)' +        22719500
+      SYSTEM(&SSNM) NOHEADER LIMIT(&SYSOUTTRAP)                         22719600
+   SET OUTLINE=&SYSOUTLINE                                              22719700
+   SET OUTTRAP=&SYSOUTTRAP                                              22719800
+   SET SYSOUTTRAP=0                                                     22719900
+   CONTROL NOMSG                                                        22720000
+   SET SYSDVAL = &STR(&SQLSUBSTR)                                       22720100
+   READDVAL A1 A2 A3 A5                                                 22720200
+   SET RC = 4                                                           22720300
+   DO LINE=1 TO &OUTLINE WHILE &OUTTRAP GT &LINE                        22720400
+      SET SYSDVAL=&STR(&SYSNSUB(2,&&SYSOUTLINE&LINE))                   22720500
+      READDVAL LINETYP                                                  22720600
+      SELECT (&LINETYP)                                                 22720700
+         WHEN (SQLROW) DO                                               22720800
+            SET DSNAME = &SUBSTR(&A1,&NRSTR(&SYSDVAL))                  22720900
+            SET VOLUME = &SUBSTR(&A2,&NRSTR(&SYSDVAL))                  22721000
+            SET GENERIC = &SUBSTR(&A3,&NRSTR(&SYSDVAL))                 22721200
+            SET OWNER = &SUBSTR(&A5,&NRSTR(&SYSDVAL))                   22721300
+                                                                        22721400
+            SET DSNAME = &SUBSTR(1:+                                    22721500
+                &SYSINDEX(&STR( ),&NRSTR(&DSNAME ))-1,+                 22721600
+                &NRSTR(&DSNAME ))                                       22721700
+            SET OWNER = &OWNER                                          22721800
+            IF &GENERIC = N THEN DO                                     22721900
+               SET VOLUME = &STR(VOLUME(&VOLUME) )                      22722003
+               SET GENERIC =                                            22722100
+               END                                                      22722200
+            ELSE DO                                                     22722300
+               SET VOLUME =                                             22722400
+               SET GENERIC = &STR(GENERIC )                             22722503
+               END                                                      22722600
+            SET RCMD = &STR(ALD '&DSNAME' &VOLUME.&GENERIC+             22722703
+                               OWNER(&OWNER??))                         22722800
+            SYSCALL PUTFILE RCMD                                        22722900
+            END                                                         22723100
+         OTHERWISE DO                                                   22723200
+            WRITE &SYSDVAL                                              22723300
+            SET RC = 12                                                 22723400
+            END                                                         22723500
+         END                                                            22723600
+      END                                                               22723700
+   END                                                                  22723800
+                                                                        22723900
+                                                                        22724000
+DSNOTOBS: PROC 0                                                        22724100
+                                                                        22724200
+   CONTROL MSG NOLIST                                                   22724300
+   SET SYSOUTTRAP=5000                                                  22724400
+   EXECSQL  'SELECT DSBD_NAME, +                                        22724500
+                    DSBD_VOL, +                                         22724600
+                    DSBD_GENERIC, +                                     22724800
+                    DSBD_NOTIFY_ID +                                    22724900
+               FROM &RACF..DS_BD  +                                     22725004
+              WHERE DSBD_NOTIFY_ID ^= '''' +                            22725106
+                AND DSBD_NOTIFY_ID NOT IN +                             22725206
+                    (SELECT USBD_NAME FROM &RACF..USER_BD)' +           22725400
+      SYSTEM(&SSNM) NOHEADER LIMIT(&SYSOUTTRAP)                         22725500
+   SET OUTLINE=&SYSOUTLINE                                              22725600
+   SET OUTTRAP=&SYSOUTTRAP                                              22725700
+   SET SYSOUTTRAP=0                                                     22725800
+   CONTROL NOMSG                                                        22725900
+   SET SYSDVAL = &STR(&SQLSUBSTR)                                       22726000
+   READDVAL A1 A2 A3 A27                                                22726100
+   SET RC = 4                                                           22726200
+   DO LINE=1 TO &OUTLINE WHILE &OUTTRAP GT &LINE                        22726300
+      SET SYSDVAL=&STR(&SYSNSUB(2,&&SYSOUTLINE&LINE))                   22726400
+      READDVAL LINETYP                                                  22726500
+      SELECT (&LINETYP)                                                 22726600
+         WHEN (SQLROW) DO                                               22726700
+            SET DSNAME = &SUBSTR(&A1,&NRSTR(&SYSDVAL))                  22726800
+            SET VOLUME = &SUBSTR(&A2,&NRSTR(&SYSDVAL))                  22726900
+            SET GENERIC = &SUBSTR(&A3,&NRSTR(&SYSDVAL))                 22727100
+            SET NOTIFY = &SUBSTR(&A27,&NRSTR(&SYSDVAL))                 22727200
+                                                                        22727300
+            SET DSNAME = &SUBSTR(1:+                                    22727400
+                &SYSINDEX(&STR( ),&NRSTR(&DSNAME ))-1,+                 22727500
+                &NRSTR(&DSNAME ))                                       22727600
+            SET NOTIFY = &NOTIFY                                        22727700
+            IF &GENERIC = N THEN DO                                     22727800
+               SET VOLUME = &STR(VOLUME(&VOLUME) )                      22727903
+               SET GENERIC =                                            22728000
+               END                                                      22728100
+            ELSE DO                                                     22728200
+               SET VOLUME =                                             22728300
+               SET GENERIC = &STR(GENERIC )                             22728403
+               END                                                      22728500
+            SET RCMD = &STR(ALD '&DSNAME' &VOLUME.&GENERIC+             22728603
+                               NOTIFY(&NOTIFY??))                       22728700
+            SYSCALL PUTFILE RCMD                                        22728800
+            END                                                         22728900
+         OTHERWISE DO                                                   22729000
+            WRITE &SYSDVAL                                              22729100
+            SET RC = 12                                                 22729200
+            END                                                         22729300
+         END                                                            22729400
+      END                                                               22729500
+   END                                                                  22729600
+                                                                        22729700
+                                                                        22729800
+DSACCOBS: PROC 0                                                        22729900
+                                                                        22730000
+   CONTROL MSG NOLIST                                                   22730100
+   SET SYSOUTTRAP=5000                                                  22730200
+   EXECSQL  'SELECT DSACC_NAME, +                                       22730300
+                    DSACC_VOL, +                                        22730400
+                    DSACC_AUTH_ID, +                                    22730500
+                    DSBD_GENERIC +                                      22730600
+               FROM &RACF..DS_BD, +                                     22730700
+                    &RACF..DS_ACCESS +                                  22730800
+              WHERE DSBD_NAME = DSACC_NAME +                            22730900
+                AND DSBD_VOL = DSACC_VOL +                              22731000
+                AND DSACC_AUTH_ID NOT IN +                              22731100
+                    (SELECT AUTHID_NAME FROM &RACF..AUTH_IDS)' +        22731200
+      SYSTEM(&SSNM) NOHEADER LIMIT(&SYSOUTTRAP)                         22731300
+   SET OUTLINE=&SYSOUTLINE                                              22731400
+   SET OUTTRAP=&SYSOUTTRAP                                              22731500
+   SET SYSOUTTRAP=0                                                     22731600
+   CONTROL NOMSG                                                        22731700
+   SET SYSDVAL = &STR(&SQLSUBSTR)                                       22731800
+   READDVAL B1 B2 B4 A3                                                 22731900
+   SET RC = 4                                                           22732000
+   DO LINE=1 TO &OUTLINE WHILE &OUTTRAP GT &LINE                        22732100
+      SET SYSDVAL=&STR(&SYSNSUB(2,&&SYSOUTLINE&LINE))                   22732200
+      READDVAL LINETYP                                                  22732300
+      SELECT (&LINETYP)                                                 22732400
+         WHEN (SQLROW) DO                                               22732500
+            SET DSNAME = &SUBSTR(&B1,&NRSTR(&SYSDVAL))                  22732600
+            SET VOLUME = &SUBSTR(&B2,&NRSTR(&SYSDVAL))                  22732700
+            SET ID = &SUBSTR(&B4,&NRSTR(&SYSDVAL))                      22732800
+            SET GENERIC = &SUBSTR(&A3,&NRSTR(&SYSDVAL))                 22732900
+                                                                        22733000
+            IF &STR(&ID) ^= &STR(*) THEN DO                             22733100
+               SET DSNAME = &SUBSTR(1:+                                 22733200
+                   &SYSINDEX(&STR( ),&NRSTR(&DSNAME ))-1,+              22733300
+                   &NRSTR(&DSNAME ))                                    22733400
+ /*            SET ID = &ID                                             22733514
+               IF &GENERIC = N THEN DO                                  22733600
+                  SET VOLUME = &STR(VOLUME(&VOLUME) )                   22733703
+                  SET GENERIC =                                         22733800
+                  END                                                   22733900
+               ELSE DO                                                  22734000
+                  SET VOLUME =                                          22734100
+                  SET GENERIC = &STR(GENERIC )                          22734203
+                  END                                                   22734300
+               SET RCMD = &STR(PE '&DSNAME' &VOLUME.&GENERIC+           22734403
+                                  ID(&NRSTR(&ID)) DELETE)               22734513
+               SYSCALL PUTFILE RCMD                                     22734600
+               END                                                      22734700
+            END                                                         22734800
+         OTHERWISE DO                                                   22734900
+            WRITE &SYSDVAL                                              22735000
+            SET RC = 12                                                 22735100
+            END                                                         22735200
+         END                                                            22735300
+      END                                                               22735400
+   END                                                                  22735500
+                                                                        22735600
+                                                                        22735700
+DSCACCOBS: PROC 0                                                       22735800
+                                                                        22736000
+   CONTROL MSG NOLIST                                                   22740000
+   SET SYSOUTTRAP=5000                                                  22750000
+   EXECSQL  'SELECT DSCACC_NAME, +                                      22760000
+                    DSCACC_VOL, +                                       22770000
+                    DSCACC_CATYPE, +                                    22780000
+                    DSCACC_CANAME, +                                    22790000
+                    DSCACC_AUTH_ID, +                                   22800000
+                    DSBD_GENERIC +                                      22810000
+               FROM &RACF..DS_BD, +                                     22820000
+                    &RACF..DS_COND_ACCESS +                             22830000
+              WHERE DSBD_NAME = DSCACC_NAME +                           22840000
+                AND DSBD_VOL = DSCACC_VOL +                             22850000
+                AND DSCACC_AUTH_ID NOT IN +                             22860000
+                    (SELECT AUTHID_NAME FROM &RACF..AUTH_IDS)' +        22870000
+      SYSTEM(&SSNM) NOHEADER LIMIT(&SYSOUTTRAP)                         22880000
+   SET OUTLINE=&SYSOUTLINE                                              22890000
+   SET OUTTRAP=&SYSOUTTRAP                                              22900000
+   SET SYSOUTTRAP=0                                                     22910000
+   CONTROL NOMSG                                                        22920000
+   SET SYSDVAL = &STR(&SQLSUBSTR)                                       22930000
+   READDVAL B1 B2 B3 B4 B6 A3                                           22940000
+   SET RC = 4                                                           22950000
+   DO LINE=1 TO &OUTLINE WHILE &OUTTRAP GT &LINE                        22960000
+      SET SYSDVAL=&STR(&SYSNSUB(2,&&SYSOUTLINE&LINE))                   22970000
+      READDVAL LINETYP                                                  22980000
+      SELECT (&LINETYP)                                                 22990000
+         WHEN (SQLROW) DO                                               23000000
+            SET DSNAME = &SUBSTR(&B1,&NRSTR(&SYSDVAL))                  23010000
+            SET VOLUME = &SUBSTR(&B2,&NRSTR(&SYSDVAL))                  23020000
+            SET CATYPE = &SUBSTR(&B3,&NRSTR(&SYSDVAL))                  23030000
+            SET CANAME = &SUBSTR(&B4,&NRSTR(&SYSDVAL))                  23040000
+            SET ID = &SUBSTR(&B6,&NRSTR(&SYSDVAL))                      23050000
+            SET GENERIC = &SUBSTR(&A3,&NRSTR(&SYSDVAL))                 23060000
+                                                                        23070000
+            IF &STR(&ID) ^= &STR(*) THEN DO                             23071000
+               SET DSNAME = &SUBSTR(1:+                                 23080000
+                   &SYSINDEX(&STR( ),&NRSTR(&DSNAME ))-1,+              23090000
+                   &NRSTR(&DSNAME ))                                    23100000
+               SET CATYPE = &CATYPE                                     23110000
+               SET CANAME = &CANAME                                     23120000
+ /*            SET ID = &ID                                             23121014
+               IF &GENERIC = N THEN DO                                  23140000
+                  SET VOLUME = &STR(VOLUME(&VOLUME) )                   23150003
+                  SET GENERIC =                                         23160000
+                  END                                                   23170000
+               ELSE DO                                                  23180000
+                  SET VOLUME =                                          23190000
+                  SET GENERIC = &STR(GENERIC )                          23200003
+                  END                                                   23210000
+               SET RCMD = &STR(PE '&DSNAME' &VOLUME.&GENERIC+           23230003
+                       WHEN(&CATYPE(&CANAME)) ID(&NRSTR(&ID)) DELETE)   23240013
+               SYSCALL PUTFILE RCMD                                     23250000
+               END                                                      23260000
+            END                                                         23261000
+         OTHERWISE DO                                                   23270000
+            WRITE &SYSDVAL                                              23280000
+            SET RC = 12                                                 23290000
+            END                                                         23300000
+         END                                                            23310000
+      END                                                               23320000
+   END                                                                  23330000
+                                                                        23340000
+                                                                        23350000
+GROWNOBS: PROC 0                                                        25470000
+                                                                        25480000
+   CONTROL MSG NOLIST                                                   25490000
+   SET SYSOUTTRAP=5000                                                  25500000
+   EXECSQL  'SELECT GRBD_NAME, +                                        25510000
+                    GRBD_CLASS_NAME, +                                  25520000
+                    GRBD_OWNER_ID +                                     25541000
+               FROM &RACF..GENR_BD  +                                   25550000
+              WHERE GRBD_OWNER_ID NOT IN +                              25570000
+                    (SELECT AUTHID_NAME FROM &RACF..AUTH_IDS)' +        25600000
+      SYSTEM(&SSNM) NOHEADER LIMIT(&SYSOUTTRAP)                         25610000
+   SET OUTLINE=&SYSOUTLINE                                              25620000
+   SET OUTTRAP=&SYSOUTTRAP                                              25630000
+   SET SYSOUTTRAP=0                                                     25640000
+   CONTROL NOMSG                                                        25650000
+   SET SYSDVAL = &STR(&SQLSUBSTR)                                       25660000
+   READDVAL A1 A2 A6                                                    25670010
+   SET RC = 4                                                           25680000
+   DO LINE=1 TO &OUTLINE WHILE &OUTTRAP GT &LINE                        25690000
+      SET SYSDVAL=&STR(&SYSNSUB(2,&&SYSOUTLINE&LINE))                   25700000
+      READDVAL LINETYP                                                  25710000
+      SELECT (&LINETYP)                                                 25720000
+         WHEN (SQLROW) DO                                               25730000
+            SET NAME = &SUBSTR(&A1,&NRSTR(&SYSDVAL))                    25740000
+            SET CLASS = &SUBSTR(&A2,&NRSTR(&SYSDVAL))                   25750000
+            SET OWNER = &SUBSTR(&A6,&NRSTR(&SYSDVAL))                   25771000
+                                                                        25780000
+            SET NAME = &SUBSTR(1:+                                      25790000
+                &SYSINDEX(&STR( ),&NRSTR(&NAME ))-1,+                   25800000
+                &NRSTR(&NAME ))                                         25810000
+            SET CLASS = &CLASS                                          25820000
+            SET OWNER = &OWNER                                          25821000
+            SET RCMD = &STR(RALT &CLASS &NRSTR(&NAME) OWNER(&OWNER??))  25870010
+            SYSCALL PUTFILE RCMD                                        25880000
+            END                                                         25891000
+         OTHERWISE DO                                                   25900000
+            WRITE &SYSDVAL                                              25910000
+            SET RC = 12                                                 25920000
+            END                                                         25930000
+         END                                                            25940000
+      END                                                               25950000
+   END                                                                  25960000
+                                                                        25970000
+                                                                        25980000
+GRNOTOBS: PROC 0                                                        25981000
+                                                                        25982000
+   CONTROL MSG NOLIST                                                   25983000
+   SET SYSOUTTRAP=5000                                                  25984000
+   EXECSQL  'SELECT GRBD_NAME, +                                        25985000
+                    GRBD_CLASS_NAME, +                                  25986000
+                    GRBD_NOTIFY_ID +                                    25988000
+               FROM &RACF..GENR_BD  +                                   25989000
+              WHERE GRBD_NOTIFY_ID ^= '''' +                            25989102
+                AND GRBD_NOTIFY_ID NOT IN +                             25989202
+                    (SELECT USBD_NAME FROM &RACF..USER_BD)' +           25989300
+      SYSTEM(&SSNM) NOHEADER LIMIT(&SYSOUTTRAP)                         25989400
+   SET OUTLINE=&SYSOUTLINE                                              25989500
+   SET OUTTRAP=&SYSOUTTRAP                                              25989600
+   SET SYSOUTTRAP=0                                                     25989700
+   CONTROL NOMSG                                                        25989800
+   SET SYSDVAL = &STR(&SQLSUBSTR)                                       25989900
+   READDVAL A1 A2 A26                                                   25990010
+   SET RC = 4                                                           25990100
+   DO LINE=1 TO &OUTLINE WHILE &OUTTRAP GT &LINE                        25990200
+      SET SYSDVAL=&STR(&SYSNSUB(2,&&SYSOUTLINE&LINE))                   25990300
+      READDVAL LINETYP                                                  25990400
+      SELECT (&LINETYP)                                                 25990500
+         WHEN (SQLROW) DO                                               25990600
+            SET NAME = &SUBSTR(&A1,&NRSTR(&SYSDVAL))                    25990700
+            SET CLASS = &SUBSTR(&A2,&NRSTR(&SYSDVAL))                   25990800
+            SET NOTIFY = &SUBSTR(&A26,&NRSTR(&SYSDVAL))                 25991000
+                                                                        25991100
+            SET NAME = &SUBSTR(1:+                                      25991200
+                &SYSINDEX(&STR( ),&NRSTR(&NAME ))-1,+                   25991300
+                &NRSTR(&NAME ))                                         25991400
+            SET CLASS = &CLASS                                          25991500
+            SET NOTIFY = &NOTIFY                                        25991800
+            SET RCMD = &STR(RALT &CLASS &NRSTR(&NAME) +                 25991910
+                                 NOTIFY(&NOTIFY??))                     25992000
+            SYSCALL PUTFILE RCMD                                        25992100
+            END                                                         25992200
+         OTHERWISE DO                                                   25992300
+            WRITE &SYSDVAL                                              25992400
+            SET RC = 12                                                 25992500
+            END                                                         25992600
+         END                                                            25992700
+      END                                                               25992800
+   END                                                                  25992900
+                                                                        25993000
+                                                                        25993100
+GRACCOBS: PROC 0                                                        25994000
+                                                                        26000000
+   CONTROL MSG NOLIST                                                   26010000
+   SET SYSOUTTRAP=5000                                                  26020000
+   EXECSQL  'SELECT GRACC_NAME, +                                       26030000
+                    GRACC_CLASS_NAME, +                                 26040000
+                    GRACC_AUTH_ID  +                                    26050010
+               FROM &RACF..GENR_ACCESS +                                26080010
+              WHERE GRACC_AUTH_ID NOT IN +                              26110010
+                    (SELECT AUTHID_NAME FROM &RACF..AUTH_IDS)' +        26120000
+      SYSTEM(&SSNM) NOHEADER LIMIT(&SYSOUTTRAP)                         26130000
+   SET OUTLINE=&SYSOUTLINE                                              26140000
+   SET OUTTRAP=&SYSOUTTRAP                                              26150000
+   SET SYSOUTTRAP=0                                                     26160000
+   CONTROL NOMSG                                                        26170000
+   SET SYSDVAL = &STR(&SQLSUBSTR)                                       26180000
+   READDVAL A1 A2 A4                                                    26190010
+   SET RC = 4                                                           26200000
+   DO LINE=1 TO &OUTLINE WHILE &OUTTRAP GT &LINE                        26210000
+      SET SYSDVAL=&STR(&SYSNSUB(2,&&SYSOUTLINE&LINE))                   26220000
+      READDVAL LINETYP                                                  26230000
+      SELECT (&LINETYP)                                                 26240000
+         WHEN (SQLROW) DO                                               26250000
+            SET NAME = &SUBSTR(&A1,&NRSTR(&SYSDVAL))                    26260010
+            SET CLASS = &SUBSTR(&A2,&NRSTR(&SYSDVAL))                   26270010
+            SET ID = &SUBSTR(&A4,&NRSTR(&SYSDVAL))                      26280010
+                                                                        26300000
+            IF &STR(&ID) ^= &STR(*) THEN DO                             26310000
+               SET NAME = &SUBSTR(1:+                                   26320000
+                   &SYSINDEX(&STR( ),&NRSTR(&NAME ))-1,+                26330000
+                   &NRSTR(&NAME ))                                      26340000
+               SET CLASS = &CLASS                                       26350000
+ /*            SET ID = &ID                                             26360014
+               SET RCMD = &STR(PE &NRSTR(&NAME) CLASS(&CLASS) +         26390010
+                                  ID(&NRSTR(&ID)) DELETE)               26400013
+               SYSCALL PUTFILE RCMD                                     26410000
+               END                                                      26420000
+            END                                                         26430000
+         OTHERWISE DO                                                   26440000
+            WRITE &SYSDVAL                                              26450000
+            SET RC = 12                                                 26460000
+            END                                                         26470000
+         END                                                            26480000
+      END                                                               26490000
+   END                                                                  26500000
+                                                                        26510000
+                                                                        26520000
+GRCACCOBS: PROC 0                                                       26620000
+                                                                        26630000
+   CONTROL MSG NOLIST                                                   26640000
+   SET SYSOUTTRAP=5000                                                  26650000
+   EXECSQL  'SELECT GRCACC_NAME, +                                      26660000
+                    GRCACC_CLASS_NAME, +                                26670000
+                    GRCACC_CATYPE, +                                    26680000
+                    GRCACC_CANAME, +                                    26690000
+                    GRCACC_AUTH_ID +                                    26700010
+               FROM &RACF..GENR_COND_ACCESS +                           26730010
+              WHERE GRCACC_AUTH_ID NOT IN +                             26740010
+                    (SELECT AUTHID_NAME FROM &RACF..AUTH_IDS)' +        26770000
+      SYSTEM(&SSNM) NOHEADER LIMIT(&SYSOUTTRAP)                         26780000
+   SET OUTLINE=&SYSOUTLINE                                              26790000
+   SET OUTTRAP=&SYSOUTTRAP                                              26800000
+   SET SYSOUTTRAP=0                                                     26810000
+   CONTROL NOMSG                                                        26820000
+   SET SYSDVAL = &STR(&SQLSUBSTR)                                       26830000
+   READDVAL A1 A2 A3 A4 A6                                              26840010
+   SET RC = 4                                                           26850000
+   DO LINE=1 TO &OUTLINE WHILE &OUTTRAP GT &LINE                        26860000
+      SET SYSDVAL=&STR(&SYSNSUB(2,&&SYSOUTLINE&LINE))                   26870000
+      READDVAL LINETYP                                                  26880000
+      SELECT (&LINETYP)                                                 26890000
+         WHEN (SQLROW) DO                                               26900000
+            SET NAME = &SUBSTR(&A1,&NRSTR(&SYSDVAL))                    26910010
+            SET CLASS = &SUBSTR(&A2,&NRSTR(&SYSDVAL))                   26920010
+            SET CATYPE = &SUBSTR(&A3,&NRSTR(&SYSDVAL))                  26930010
+            SET CANAME = &SUBSTR(&A4,&NRSTR(&SYSDVAL))                  26940010
+            SET ID = &SUBSTR(&A6,&NRSTR(&SYSDVAL))                      26950010
+                                                                        26970000
+            IF &STR(&ID) ^= &STR(*) THEN DO                             26971000
+               SET NAME = &SUBSTR(1:+                                   26980000
+                   &SYSINDEX(&STR( ),&NRSTR(&NAME ))-1,+                26990000
+                   &NRSTR(&NAME ))                                      27000000
+               SET CATYPE = &CATYPE                                     27010000
+               SET CANAME = &CANAME                                     27020000
+ /*            SET ID = &ID                                             27021014
+               SET RCMD = &STR(PE &NRSTR(&NAME) CLASS(&CLASS) +         27070010
+                       WHEN(&CATYPE(&CANAME)) ID(&NRSTR(&ID)) DELETE)   27080013
+               SYSCALL PUTFILE RCMD                                     27090000
+               END                                                      27100000
+            END                                                         27101000
+         OTHERWISE DO                                                   27110000
+            WRITE &SYSDVAL                                              27120000
+            SET RC = 12                                                 27130000
+            END                                                         27140000
+         END                                                            27150000
+      END                                                               27160000
+   END                                                                  27170000
+                                                                        27180000
+                                                                        27190000
+PUTFILE: PROC 1 CMD                                                     27950000
+   SYSREF CMD                                                           27960000
+   SET LINES = &LINES + 1                                               27970000
+   DO UNTIL (&L = 0)                                                    27980000
+      SET L = &LENGTH(&NRSTR(&CMD))                                     27990000
+      IF &L < 70 THEN SET E = &L                                        28000000
+                 ELSE SET E = 70                                        28010000
+      SET OBSOLETE = &SUBSTR(1:&E,&NRSTR(&CMD))                         28020000
+      IF &L > &E THEN DO                                                28030000
+         SET OBSOLETE = &NRSTR(&OBSOLETE.+)                             28040000
+         SET CMD = &SUBSTR(&E+1:&L,&NRSTR(&CMD))                        28050000
+         END                                                            28060000
+      ELSE SET CMD =                                                    28070000
+      SET L = &LENGTH(&NRSTR(&CMD))                                     28080000
+      PUTFILE OBSOLETE                                                  28081000
+      END                                                               28130000
+   END                                                                  28140000
+                                                                        28141008
+                                                                        28142008
+TIMESTAMP: PROC 0                                                       28150008
+                                                                        28160008
+   SET RDBDATE = &STR(-- n/a --)                                        28170008
+   SET RDBTIME = &STR(-- n/a --)                                        28180008
+                                                                        28190008
+   CONTROL MSG NOLIST                                                   28200008
+   SET SYSOUTTRAP=10                                                    28210008
+   EXECSQL 'SELECT LOADRLASTTIME +                                      28211015
+              FROM ATAUA0_DSNA.SYSIBM.TABLESPACESTATS +                 28212015
+             WHERE DBNAME = ''RACFDB2'' +                               28213015
+               AND NAME = ''IRRDBU00''' +                               28214015
+      SYSTEM(&SSNM) NOHEADER LIMIT(&SYSOUTTRAP)                         28270008
+   SET OUTLINE=&SYSOUTLINE                                              28280008
+   SET OUTTRAP=&SYSOUTTRAP                                              28290008
+   SET SYSOUTTRAP=0                                                     28300008
+   CONTROL NOMSG                                                        28310008
+   SET SYSDVAL = &STR(&SQLSUBSTR)                                       28320008
+   READDVAL A1                                                          28330008
+   SET RC = 4                                                           28340008
+   DO LINE=1 TO &OUTLINE WHILE &OUTTRAP GT &LINE                        28350008
+      SET SYSDVAL=&STR(&SYSNSUB(2,&&SYSOUTLINE&LINE))                   28360008
+      READDVAL LINETYP                                                  28370008
+      SELECT (&LINETYP)                                                 28380008
+         WHEN (SQLROW) DO                                               28390008
+            SET RC = 0                                                  28400008
+            SET TMSTMP = &SUBSTR(&A1,&NRSTR(&SYSDVAL))                  28410008
+            SET RDBDATE = &SUBSTR(1:10,&STR(&TMSTMP)                    28420008
+            SET RDBTIME = &SUBSTR(12:19,&STR(&TMSTMP)                   28430008
+            END                                                         28440008
+         OTHERWISE DO                                                   28450008
+            WRITE &SYSDVAL                                              28460008
+            SET RC = 12                                                 28470008
+            END                                                         28480008
+         END                                                            28490008
+      END                                                               28500008
+   RETURN CODE(&RC)                                                     28520008
+   END                                                                  28530008

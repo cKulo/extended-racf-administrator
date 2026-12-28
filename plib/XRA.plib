@@ -1,0 +1,36 @@
+)ATTR DEFAULT(%+_)
+  % TYPE (text) INTENS(high) COLOR(white)
+  + TYPE (text) INTENS(low) COLOR(turq)
+  ץ TYPE (text) INTENS(low) COLOR(yellow)
+)BODY expand(בב)
+%ב-ב  eXtended RACF Administrator  ב-ב
+%OPTION ===>_ZCMD                                                              +
++
++                                                       +Load date: ץ&rdbdate
++       %0+  - XRA Parms                                +     time: ץ  &rdbtime
++       %T+  - Task oriented functions
++       %R+  - Reporting functions
++       %M+  - Maintain installation data
++       %S+  - System Security options
++       %E+  - Extract RACF data base
++
+)INIT
+/*.HELP = XRAH
+  &ZPRIM = YES
+  &ZHTOP = XRAH
+  &ZHINDEX = ''
+)PROC
+  &ZSEL = TRANS(TRUNC(&ZCMD,'.')
+                0,'CMD(%XRAOPTS) NOCHECK'
+                A,'CMD(%XRAADM) NOCHECK'
+                T,'CMD(%XRATASK) NOCHECK'
+               TT,'CMD(%XRATASK TEST) NOCHECK'
+                R,'PANEL(XRAREP)'
+                M,'PANEL(XRAMNT)'
+                S,'PANEL(XRASSO)'
+                E,'CMD(%XRAXTRCT) NOCHECK'
+                X,'EXIT'
+              ' ',' '
+                *,'?' )
+  &ZTRAIL = .TRAIL
+)END

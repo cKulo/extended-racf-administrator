@@ -1,0 +1,40 @@
+)ATTR DEFAULT(%+_)
+  % TYPE (text) INTENS(high) COLOR(white)
+  + TYPE (text) INTENS(low) COLOR(turq)
+  ץ TYPE (text) INTENS(low) COLOR(yellow)
+)BODY expand(בב)
+%ב-ב  XRA - Task oriented functions  ב-ב
+%OPTION ===>_ZCMD                                                              +
++                                                       %Load date: ץ&rdbdate
++                                                       %     time: ץ  &rdbtime
++       %1+  - Notify
++       %2+  - Owner
++       %3+  - Remove
++       %4+  - Replace
++       %5+  - Transfer
++
++       %U+  - User Administration
++       %G+  - Group Administration
++       %D+  - Dataset Administration
++       %R+  - General Resource Administration
++
+)INIT
+  .HELP = XRAH
+  &ZHTOP = XRAH
+  &ZHINDEX = ''
+)PROC
+  &ZSEL   = TRANS(TRUNC(&ZCMD,'.')
+                1,'NOTIFY'
+                2,'OWNER'
+                3,'REMOVE'
+                4,'REPLACE'
+                5,'TRANSFER'
+                U,'USER'
+                G,'GROUP'
+                D,'DATASET'
+                R,'GENERAL'
+                X,'END'
+              ' ',' '
+                *,'?' )
+  &ZTRAIL = .TRAIL
+)END

@@ -1,0 +1,103 @@
+/* Rexx */                                                              00001000
+Parse Arg LIBDEF OPT .                                                  00010006
+                                                                        00020000
+Parse Source Src.Env Src.Mode Src.Exec,                                 00021006
+             Src.Dd Src.Dsn Src.Cmd Src.Hostcmd,                        00022000
+             Src.Asidname Src.Token                                     00023000
+                                                                        00024000
+/*                                                                      00100000
+If &SYSISPF = NOT ACTIVE Then Do                                        00110006
+   PDF CMD(EX 'XRA.LIB.EXEC(XRA)' 'LIBDEF') NEWAPPL(XRA)                00120001
+   Exit                                                                 00130006
+   End                                                                  00140006
+*/                                                                      00150000
+Address ISPEXEC                                                         00151006
+                                                                        00152000
+"VGET (ZAPPLID)"                                                        00160000
+If ZAPPLID ^= XRA Then Do                                               00170006
+   "Select CMD(EX 'XRA.LIB.EXEC(XRA)' 'LIBDEF') NEWAPPL(XRA)"           00180006
+   Exit RC                                                              00190006
+   End                                                                  00200006
+                                                                        00210000
+If LIBDEF = LIBDEF Then Do                                              00220006
+   "LIBDEF ISPPLIB DATASET ID('XRA.LIB.PLIB')"                          00230000
+   "LIBDEF ISPMLIB DATASET ID('XRA.LIB.MLIB')"                          00240000
+   "LIBDEF ISPSLIB DATASET ID('XRA.LIB.SLIB')"                          00250000
+   End                                                                  00260006
+                                                                        00260100
+Call DB2QUALIFIER                                                       00280006
+Call TIMESTAMP                                                          00290006
+                                                                        00300000
+                                                                        00302000
+"Select PANEL(XRA)" /* OPT(&OPT)*/                                      00310006
+                                                                        00320000
+Return                                                                  00320206
+                                                                        00321000
+                                                                        00330000
+DB2QUALIFIER: Procedure Expose SSNM LOCATION RACF                       00340006
+                                                                        00350000
+   SMFID  = mvsvar('SYSSMFID')                                          00350106
+   Select                                                               00360006
+      When SMFID = 'IPO1' Then SSNM = 'DSNA'                            00370006
+      When SMFID = 'IPO2' Then SSNM = 'DSNB'                            00380006
+      When SMFID = 'IPO3' Then SSNM = 'DSNC'                            00390006
+      When SMFID = 'IPO4' Then SSNM = 'DSND'                            00400006
+      When SMFID = 'IPO5' Then SSNM = 'DSNE'                            00401006
+      Otherwise                                                         00410006
+         SSNM = 'DSNA'                                                  00411000
+      End                                                               00420006
+   LOCATION = 'ATAUA0_DSNA'                                             00430000
+   RACF = LOCATION'.RACF'                                               00440004
+   "VPUT (SSNM, LOCATION, RACF) SHARED"                                 00450000
+   Return                                                               00460006
+                                                                        00470000
+                                                                        00480000
+TIMESTAMP:    Procedure Expose SSNM LOCATION RACF                       00490006
+Trace 'I'                                                               00500006
+   RDBDATE = '-- N/A --'                                                00510000
+   RDBTIME = '-- N/A --'                                                00520000
+                                                                        00530000
+   x = outtrap("Line.")                                                 00540006
+   Address TSO,                                                         00541006
+   "EXECSQL /SELECT MAX(TIMESTAMP)",                                    00549506
+              "FROM "Location".SYSIBM.SYSCOPY",                         00549605
+             "WHERE DBNAME = 'RACFDB2'",                                00549705
+               "AND TSNAME = 'IRRDBU00'",                               00549805
+               "AND ICTYPE IN ('R', 'S', 'Y', 'Z')/",                   00549905
+      "SYSTEM("SSNM") NOHEADER LIMIT(10)"                               00550005
+   x = outtrap("OFF")                                                   00550106
+                                                                        00550200
+Say 'SQLSTMT     :' SQLSTMT                                             00550406
+Say 'SQLROWS     :' SQLROWS                                             00550506
+Say 'SQLCOLUMNS  :' SQLCOLUMNS                                          00550606
+Say 'SQLSUBSTR   :' SQLSUBSTR                                           00550706
+Say 'SQLCODE     :' SQLCODE                                             00550806
+Say 'SQLERRML    :' SQLERRML                                            00550906
+Say 'SQLERRMC    :' SQLERRMC                                            00551006
+Say 'SQLERRP     :' SQLERRP                                             00551106
+Say 'SQLERRD1-6  :' SQLERRD1                                            00551206
+Say 'SQLWARN0-7  :' SQLWARN0                                            00551306
+Say 'SQLTIAR1-8  :' SQLTIAR1                                            00551406
+Say 'ZERRSM      :' ZERRSM                                              00551506
+Say 'ZERRLM      :' ZERRLM                                              00551606
+                                                                        00551705
+   CC = 4                                                               00551805
+   Do l = 1 to Line.0                                                   00551906
+      Parse Var Line.l LineTyp .                                        00552006
+      Select                                                            00552106
+         When LineTyp = "SQLROW" Then Do                                00552206
+            Parse Var Line.l LineTyp TimeStamp                          00552306
+            RDBDATE = substr(TimeStamp,1,10)                            00552406
+            RDBTIME = substr(TimeStamp,12,19)                           00552506
+            CC = 0                                                      00552605
+            End                                                         00552706
+         Otherwise                                                      00552806
+         Say Line.l                                                     00552906
+         CC = 12                                                        00553005
+         End                                                            00553106
+      End                                                               00553206
+                                                                        00554005
+   "VPUT (RDBDATE, RDBTIME) SHARED"                                     00850000
+   Return CC                                                            00860006
+   End                                                                  00870006
+                                                                        00871003

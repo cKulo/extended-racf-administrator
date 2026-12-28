@@ -1,0 +1,36 @@
+)ATTR DEFAULT(%+_)
+  * TYPE (text) INTENS(high) COLOR(turq) HILITE(uscore) SKIP(on)
+  " TYPE (output) COLOR(green) CAPS(off)
+  # TYPE (output) COLOR(green) JUST(right)
+  ! TYPE (input) INTENS(low) CAPS(on)
+  _ TYPE (input) INTENS(high) CAPS(on)
+)BODY expand(сс)
+%с-с XRA   Data set details с-с
+%COMMAND ===>_ZCMD
++
+*Profile name:"DSN                                         +*Generic:"GEN+
++     *Volser:"VOL   +*Device:"DEVICE  +
++
+*Level+ *Owner   +*Uacc    +*Warning+*Erase+*Notify  + *Security Label+*Level+
+"LEVEL  "OWNER    "UACC     "WARNING "ERASE "NOTIFY    "SECLABEL     #SECLEV+
+*Creation Group+ *Group Dataset+ *Dataset Type+   *Retention Period+
+"CGROUP  +            "GRPDS+      "DSTYPE  +      #RETNTION      +
+*Auditing          + *Global Audit      +
+"AUDIT             + "GAUDIT            +
+*Creation Date+*Last Referenced Date+*Last Changed Date+
+ "CREDATE   +   "REFDATE   +          "CHGDATE   +
+*Alter Count+*Control Count+*Update Count+*Read Count+
+#ALTCNT    +  #CTLCNT     +  #UPDCNT    +  #RDCNT   +
+*Installation Data:+"INSTDATA
+
+                                                                               +
+)INIT
+ IF (&NOTIFY = &Z)
+    &NOTIFY = 'none'
+
+)REINIT
+  REFRESH(*)
+
+)PROC
+
+)END

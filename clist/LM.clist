@@ -1,0 +1,48 @@
+LMINIT: PROC 0 LRECL(80)                                                62190000
+   CONTROL NOFLUSH NOMSG                                                62191000
+   ISPEXEC VGET (ZSCREEN)                                               62200000
+   SET XRACTL = XRACTL&ZSCREEN                                          62210000
+   ALLOC F(&XRACTL) UNIT(SYSSQ) SP(1 10) TRA REL NEW DEL REUS +         62220000
+         DSORG(PS) RECFM(F B) +                                         62230000
+         LRECL(&LRECL) BLKSIZE(&EVAL(8192/&LRECL*&LRECL)                62240000
+                                                                        62250000
+   ISPEXEC LMINIT DATAID(XRACTLID) DDNAME(&XRACTL) ENQ(EXCLU)           62260000
+   ISPEXEC LMOPEN DATAID(&XRACTLID) OPTION(OUTPUT)                      62270000
+   END                                                                  62280000
+                                                                        62290000
+LMPUT: PROC 1 CMD DATA(72)                                              62300000
+   SYSREF CMD                                                           62310000
+   DO UNTIL (&L = 0)                                                    62320000
+      SET L = &LENGTH(&NRSTR(&CMD))                                     62330000
+      IF &L < &DATA-2 THEN SET E = &L                                   62340000
+                      ELSE SET E = &DATA-2                              62350000
+      SET LINE = &SUBSTR(1:&E,&NRSTR(&CMD))                             62360000
+      IF &L > &E THEN DO                                                62370000
+         SET LINE = &NRSTR(&LINE.+)                                     62380000
+         SET CMD = &SUBSTR(&E+1:&L,&NRSTR(&CMD))                        62390000
+         END                                                            62400000
+      ELSE SET CMD =                                                    62410000
+      SET L = &LENGTH(&NRSTR(&CMD))                                     62420000
+      ISPEXEC LMPUT DATAID(&XRACTLID) +                                 62430000
+                    MODE(INVAR) +                                       62440000
+                    DATALOC(LINE) +                                     62450000
+                    DATALEN(&DATA)                                      62460000
+      END                                                               62470000
+   END                                                                  62480000
+                                                                        62490000
+LMEDIT: PROC 0 PANEL() MACRO()                                          62500000
+   IF &PANEL = &STR() THEN SET PANEL = PANEL(XRAED)                     62510000
+                      ELSE SET PANEL = PANEL(&PANEL)                    62520000
+   IF &MACRO = &STR() THEN SET MACRO =   /*MACRO(XRAIMAC)               62530000
+                      ELSE SET MACRO = MACRO(&MACRO)                    62540000
+   ISPEXEC LMCLOSE DATAID(&XRACTLID)                                    62550000
+   ISPEXEC CONTROL DISPLAY SAVE                                         62560000
+   ISPEXEC EDIT DATAID(&XRACTLID) &PANEL &MACRO                         62570000
+   ISPEXEC CONTROL DISPLAY RESTORE                                      62580000
+   END                                                                  62590000
+                                                                        62600000
+LMFREE: PROC 0                                                          62610000
+   CONTROL NOFLUSH NOMSG                                                62611000
+   ISPEXEC LMFREE DATAID(&XRACTLID)                                     62620000
+   FREE F(&XRACTL)                                                      62630000
+   END                                                                  62640000

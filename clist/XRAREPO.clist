@@ -1,0 +1,12 @@
+PROC 0 TEST                                                             00010001
+                                                                        00020001
+CONTROL ASIS                                                            00030001
+IF &TEST=TEST THEN CONTROL LIST CONLIST SYMLIST                         00040001
+                                                                        00050001
+ISPEXEC FTOPEN TEMP                                                     02980001
+ISPEXEC FTINCL XRAREPO                                                  02990002
+ISPEXEC FTCLOSE                                                         03000001
+ISPEXEC VGET ZTEMPN SHARED                                              03010001
+ISPEXEC LMINIT DATAID(DATAOUT) DDNAME(&ZTEMPN)                          03020001
+ISPEXEC EDIT DATAID(&DATAOUT) PROFILE(CNTL) PANEL(XRAED)                03030001
+ISPEXEC LMFREE DATAID(&DATAOUT)                                         03040001
